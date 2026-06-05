@@ -9,6 +9,8 @@ import com.bailingdi233.plugin.dimension.DimensionCommand;
 import com.bailingdi233.plugin.economy.*;
 import org.bukkit.Bukkit;
 import org.bukkit.plugin.java.JavaPlugin;
+import com.bailingdi233.plugin.claim.ClaimGUI;
+
 
 public class BaiLingDi233 extends JavaPlugin {
 
@@ -44,6 +46,12 @@ public class BaiLingDi233 extends JavaPlugin {
         Bukkit.getPluginManager().registerEvents(marketGUI, this);
         Bukkit.getPluginManager().registerEvents(tradeGUI, this);
         Bukkit.getPluginManager().registerEvents(serverShopGUI, this);
+        Bukkit.getPluginManager().registerEvents(new ClaimGUI(this, claimManager), this);
+        Bukkit.getScheduler().runTaskTimerAsynchronously(this, () -> {
+            economyManager.saveAll();
+            claimManager.saveAll();
+            if (serverShopManager != null) serverShopManager.saveAll();
+        }, 3600L, 3600L); // 3分钟 = 3600 ticks
 
         BaiLingDiCommand mainCommand = new BaiLingDiCommand(
                 this, economyManager, marketGUI, tradeGUI,

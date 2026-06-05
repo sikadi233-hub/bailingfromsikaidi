@@ -1,22 +1,18 @@
 package com.bailingdi233.plugin;
 
-import com.bailingdi233.plugin.economy.ServerShopManager;
-import com.bailingdi233.plugin.economy.ServerShopGUI;
-import com.bailingdi233.plugin.economy.ServerShopItem;
-import org.bukkit.Sound;
 import com.bailingdi233.plugin.claim.ClaimData;
+import com.bailingdi233.plugin.claim.ClaimGUI;
 import com.bailingdi233.plugin.claim.ClaimManager;
 import com.bailingdi233.plugin.claim.SelectionManager;
 import com.bailingdi233.plugin.dimension.DimensionCommand;
-import com.bailingdi233.plugin.economy.EconomyManager;
-import com.bailingdi233.plugin.economy.MarketGUI;
-import com.bailingdi233.plugin.economy.TradeGUI;
+import com.bailingdi233.plugin.economy.*;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.OfflinePlayer;
+import org.bukkit.Sound;
 import org.bukkit.command.*;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -54,8 +50,6 @@ public class BaiLingDiCommand implements CommandExecutor, TabCompleter {
         this.serverShopGUI = serverShopGUI;
     }
 
-    // ==================== 主命令 ====================
-
     @Override
     public boolean onCommand(@NotNull CommandSender sender, @NotNull Command command,
                              @NotNull String label, @NotNull String[] args) {
@@ -63,29 +57,25 @@ public class BaiLingDiCommand implements CommandExecutor, TabCompleter {
         String sub = args[0].toLowerCase();
 
         switch (sub) {
-            case "shop" -> handleShop(sender, args);
-            case "help"           -> sendHelp(sender);
+            case "help"            -> sendHelp(sender);
             case "market"  -> playerOnly(sender, marketGUI::open);
-            case "trade","sell"   -> playerOnly(sender, tradeGUI::open);
+            case "trade", "sell"   -> playerOnly(sender, tradeGUI::open);
             case "balance","bal","money" -> showBalance(sender);
-            case "pay"            -> handlePay(sender, args);
-            case "claim"          -> handleClaim(sender, args);
-            case "dimension","dim"-> handleDimension(sender, args);
-            case "tpworld"        -> handleTpWorld(sender, args);
-            case "setbal"         -> handleSetBal(sender, args);
-            case "reload" -> {
-                if (sender.hasPermission("bailingdi.admin")) {
-                    plugin.reloadConfig();
-                    sender.sendMessage("§a✅ 配置已重载!");
-                    sender.sendMessage("§7  领地上限: §f" + plugin.getConfig().getInt("claim.max-claims-per-player", 5) + "个");
-                    sender.sendMessage("§7  领地体积: §f" + String.format("%,d", plugin.getConfig().getLong("claim.max-volume", 100000L)) + "方");
-                    sender.sendMessage("§7  押金比例: §f" + plugin.getConfig().getDouble("economy.listing-deposit-percent", 10) + "%");
-                    sender.sendMessage("§7  免费领地: §f" + plugin.getConfig().getInt("claim.free-claim-count", 2) + "个");
-                    sender.sendMessage("§7  免费体积: §f" + String.format("%,d", plugin.getConfig().getLong("claim.free-volume", 30000)) + "方");
-                } else sender.sendMessage("§c没有权限!");
+            case "pay"             -> handlePay(sender, args);
+            case "claim"           -> handleClaim(sender, args);
+            case "dimension","dim" -> handleDimension(sender, args);
+            case "tpworld"         -> handleTpWorld(sender, args);
+            case "setbal"          -> handleSetBal(sender, args);
+            case "reload"          -> adminOnly(sender, () -> { plugin.reloadConfig(); sender.sendMessage("§a✅ 已重载!"); });
+            case "save"            -> adminOnly(sender, () -> { economyManager.saveAll(); claimManager.saveAll(); serverShopManager.saveAll(); sender.sendMessage("§a✅ 已保存!"); });
+            case "shop"            -> handleShop(sender, args);
+            case "baltop" -> {
+                if (args.length >= 2 && args[1].equalsIgnoreCase("all") && sender.hasPermission("bailingdi.admin")) {
+                    handleBalTop(sender, 0);
+                } else {
+                    handleBalTop(sender);
+                }
             }
-
-            case "save"           -> adminOnly(sender, () -> { economyManager.saveAll(); claimManager.saveAll(); sender.sendMessage("§a✅ 已保存!"); });
             default -> sender.sendMessage("§c未知子命令! /bld help");
         }
         return true;
@@ -106,7 +96,6 @@ public class BaiLingDiCommand implements CommandExecutor, TabCompleter {
     }
 
     // ==================== setbal ====================
-
     private void handleSetBal(CommandSender sender, String[] args) {
         if (!sender.hasPermission("bailingdi.admin")) { sender.sendMessage("§c没有权限!"); return; }
         if (args.length < 3) { sender.sendMessage("§c用法: /bld setbal <玩家> <金额>"); return; }
@@ -117,29 +106,74 @@ public class BaiLingDiCommand implements CommandExecutor, TabCompleter {
         if (amount < 0) { sender.sendMessage("§c金额不能为负!"); return; }
         Player online = target.getPlayer();
         if (online != null) economyManager.setBalanceOp(online, amount);
-        else economyManager.setBalanceOp(Bukkit.getPlayer(args[1]), amount);
         sender.sendMessage("§a✅ 已将 §e" + target.getName() + " §a的余额设为 §6" + economyManager.formatBalance(amount));
         if (online != null && online.isOnline())
             online.sendMessage("§d🛡 管理员设置了你的余额: §6" + economyManager.formatBalance(amount));
     }
 
-    // ==================== 帮助 ====================
+    // ==================== baltop ====================
+    private void handleBalTop(CommandSender sender) {
+        handleBalTop(sender, 10);
+    }
 
+    private void handleBalTop(CommandSender sender, int limit) {
+        Map<UUID, Double> all = economyManager.getAllBalances();
+        if (all.isEmpty()) { sender.sendMessage("§7还没有任何余额记录"); return; }
+
+        List<Map.Entry<UUID, Double>> sorted = new ArrayList<>(all.entrySet());
+        sorted.sort((a, b) -> Double.compare(b.getValue(), a.getValue()));
+
+        boolean showAll = (limit <= 0);
+        String title = showAll ? "全部玩家余额" : "财富榜 Top" + limit;
+        sender.sendMessage(Component.text("§e═══════ 💰 " + title + " §7(" + sorted.size() + "人) ═══════"));
+
+        int max = showAll ? sorted.size() : Math.min(limit, sorted.size());
+        int rank = 1;
+        for (var entry : sorted) {
+            if (rank > max) break;
+            String name = Bukkit.getOfflinePlayer(entry.getKey()).getName();
+            if (name == null) name = entry.getKey().toString().substring(0, 8);
+            String line = switch (rank) {
+                case 1  -> "§6① " + name + " §e" + economyManager.formatBalance(entry.getValue());
+                case 2  -> "§7② " + name + " §e" + economyManager.formatBalance(entry.getValue());
+                case 3  -> "§c③ " + name + " §e" + economyManager.formatBalance(entry.getValue());
+                default -> "§7" + rank + ". §f" + name + " §7" + economyManager.formatBalance(entry.getValue());
+            };
+            sender.sendMessage(Component.text(line));
+            rank++;
+        }
+
+        if (sender instanceof Player player) {
+            UUID myId = player.getUniqueId();
+            int myRank = -1;
+            for (int i = 0; i < sorted.size(); i++) {
+                if (sorted.get(i).getKey().equals(myId)) { myRank = i + 1; break; }
+            }
+            if (myRank > 0) {
+                sender.sendMessage(Component.text("§7你的排名: §f第" + myRank + "名 §7| §f"
+                        + economyManager.formatBalance(economyManager.getBalance(player))));
+            }
+        }
+    }
+
+
+    // ==================== 帮助 ====================
     private void sendHelp(CommandSender sender) {
         boolean isOp = sender.hasPermission("bailingdi.admin");
-
         sender.sendMessage(Component.text(""));
         sender.sendMessage(Component.text("§6╔══════════════════════════════════════╗"));
         sender.sendMessage(Component.text("§6║   §e§lBaiLingDi233 §6- 综合管理插件  §6║"));
         sender.sendMessage(Component.text("§6╠══════════════════════════════════════╣"));
         sender.sendMessage(Component.text("§6║ §a💰 经济:                          §6║"));
-        sender.sendMessage(clickCmd("§6║   §7", "/bld shop", "§f打开官方无限商店   §6║"));
-        sender.sendMessage(clickCmd("§6║   §7", "/bld market", "§f打开市场购买商品   §6║"));
+        sender.sendMessage(clickCmd("§6║   §7", "/bld market", "§f打开玩家市场       §6║"));
         sender.sendMessage(clickCmd("§6║   §7", "/bld trade", "§f上架物品(扣10%押金) §6║"));
+        sender.sendMessage(clickCmd("§6║   §7", "/bld shop", "§f打开官方无限商店   §6║"));
         sender.sendMessage(clickCmd("§6║   §7", "/bld balance", "§f查看余额           §6║"));
         sender.sendMessage(clickCmd("§6║   §7", "/bld pay ", "§f<玩家> <金额> 转账  §6║"));
+        sender.sendMessage(clickCmd("§6║   §7", "/bld baltop", "§f全服财富排行榜     §6║"));
         sender.sendMessage(Component.text("§6╠══════════════════════════════════════╣"));
         sender.sendMessage(Component.text("§6║ §a🏠 领地:                          §6║"));
+        sender.sendMessage(clickCmd("§6║   §7", "/bld claim gui", "§f打开领地管理面板   §6║"));
         sender.sendMessage(clickCmd("§6║   §7", "/bld claim wand", "§f获取金锄选区工具   §6║"));
         sender.sendMessage(clickCmd("§6║   §7", "/bld claim create ", "§f<名称> 创建领地    §6║"));
         sender.sendMessage(clickCmd("§6║   §7", "/bld claim info", "§f查看脚下领地信息   §6║"));
@@ -149,17 +183,18 @@ public class BaiLingDiCommand implements CommandExecutor, TabCompleter {
         sender.sendMessage(clickCmd("§6║   §7", "/bld claim trust ", "§f<玩家> 添加信任    §6║"));
         sender.sendMessage(clickCmd("§6║   §7", "/bld claim untrust ", "§f<玩家> 移除信任    §6║"));
         sender.sendMessage(Component.text("§6║ §7前2领地<3万方块免费,超出10方块1币§6║"));
-
         if (isOp) {
             sender.sendMessage(Component.text("§6╠══════════════════════════════════════╣"));
             sender.sendMessage(Component.text("§6║ §d🛡 OP领地:                          §6║"));
-            sender.sendMessage(clickCmd("§6║   §7", "/bld claim op list ", "§f<玩家> 查看领地   §6║"));
-            sender.sendMessage(clickCmd("§6║   §7", "/bld claim op info ", "§f<玩家> <名> 查看  §6║"));
-            sender.sendMessage(clickCmd("§6║   §7", "/bld claim op tp ", "§f<玩家> <名> 传送  §6║"));
-            sender.sendMessage(clickCmd("§6║   §7", "/bld claim op remove ", "§f<玩家> <名> 删除 §6║"));
+            sender.sendMessage(clickCmd("§6║   §7", "/bld claim op all", "§f查看全服所有领地   §6║"));
+            sender.sendMessage(clickCmd("§6║   §7", "/bld claim op list ", "§f<玩家> 查看领地    §6║"));
+            sender.sendMessage(clickCmd("§6║   §7", "/bld claim op info ", "§f<玩家> <名> 查看   §6║"));
+            sender.sendMessage(clickCmd("§6║   §7", "/bld claim op tp ", "§f<玩家> <名> 传送   §6║"));
+            sender.sendMessage(clickCmd("§6║   §7", "/bld claim op remove ", "§f<玩家> <名> 删除  §6║"));
             sender.sendMessage(Component.text("§6╠══════════════════════════════════════╣"));
             sender.sendMessage(Component.text("§6║ §d🛡 OP经济:                          §6║"));
             sender.sendMessage(clickCmd("§6║   §7", "/bld setbal ", "§f<玩家> <金额>      §6║"));
+            sender.sendMessage(clickCmd("§6║   §7", "/bld shop add ", "§f<购价> <收价> 上架 §6║"));
             sender.sendMessage(Component.text("§6╠══════════════════════════════════════╣"));
             sender.sendMessage(Component.text("§6║ §5🌌 维度:                           §6║"));
             sender.sendMessage(clickCmd("§6║   §7", "/bld dimension create ", "§f<类型> <名> 创建  §6║"));
@@ -167,21 +202,18 @@ public class BaiLingDiCommand implements CommandExecutor, TabCompleter {
             sender.sendMessage(clickCmd("§6║   §7", "/bld tpworld ", "§f<世界名> 传送维度  §6║"));
             sender.sendMessage(Component.text("§6║ §7类型: end|normal|flat|void|nether §6║"));
         }
-
         sender.sendMessage(Component.text("§6╚══════════════════════════════════════╝"));
-        sender.sendMessage(Component.text("§7💡 点击命令可预填到聊天栏"));
+        sender.sendMessage(Component.text("§7💡 点击蓝色命令可预填到聊天栏"));
         sender.sendMessage(Component.text(""));
     }
 
     private Component clickCmd(String prefix, String cmd, String desc) {
         return Component.text(prefix)
-                .append(Component.text(cmd)
-                        .clickEvent(ClickEvent.suggestCommand(cmd)))
+                .append(Component.text(cmd).clickEvent(ClickEvent.suggestCommand(cmd)))
                 .append(Component.text(desc));
     }
 
     // ==================== 转账 ====================
-
     private void handlePay(CommandSender sender, String[] args) {
         if (!(sender instanceof Player player)) { sender.sendMessage("§c只有玩家可用!"); return; }
         if (args.length < 3) { player.sendMessage("§c用法: /bld pay <玩家名> <金额>"); return; }
@@ -201,17 +233,15 @@ public class BaiLingDiCommand implements CommandExecutor, TabCompleter {
     }
 
     // ==================== 领地 ====================
-
     private void handleClaim(CommandSender sender, String[] args) {
         if (!(sender instanceof Player player)) { sender.sendMessage("§c只有玩家可用!"); return; }
         if (args.length < 2) {
-            player.sendMessage("§c用法: /bld claim <wand|create|info|list|tp|remove|trust|untrust|op>");
+            player.sendMessage("§c用法: /bld claim <gui|wand|create|info|list|tp|remove|trust|untrust|op>");
             return;
         }
-
         String action = args[1].toLowerCase();
-
         switch (action) {
+            case "gui"     -> new ClaimGUI(plugin, claimManager).openMain(player);
             case "wand"    -> selectionManager.giveWand(player);
             case "create"  -> claimCreate(player, args);
             case "info"    -> claimInfo(player);
@@ -221,7 +251,7 @@ public class BaiLingDiCommand implements CommandExecutor, TabCompleter {
             case "trust"   -> claimTrust(player, args);
             case "untrust" -> claimUntrust(player, args);
             case "op"      -> claimOp(player, args);
-            default -> player.sendMessage("§c可用: wand, create, info, list, tp, remove, trust, untrust, op");
+            default -> player.sendMessage("§c可用: gui, wand, create, info, list, tp, remove, trust, untrust, op");
         }
     }
 
@@ -235,7 +265,6 @@ public class BaiLingDiCommand implements CommandExecutor, TabCompleter {
 
         long volume = (long)(bounds[3]-bounds[0]+1) * (bounds[4]-bounds[1]+1) * (bounds[5]-bounds[2]+1);
         double cost = claimManager.calculateClaimCost(player, volume);
-
         if (cost > 0) {
             double bal = economyManager.getBalance(player);
             if (bal < cost) {
@@ -246,13 +275,10 @@ public class BaiLingDiCommand implements CommandExecutor, TabCompleter {
             economyManager.withdraw(player, cost);
             player.sendMessage("§7💰 已扣除领地费用: §6" + economyManager.formatBalance(cost));
         }
-
         claimManager.createClaim(player, args[2], player.getLocation(),
                 bounds[0], bounds[1], bounds[2], bounds[3], bounds[4], bounds[5]);
-
         removeWandFromInventory(player);
         selectionManager.clearSelection(player);
-
         if (cost == 0) {
             player.sendMessage("§a💚 免费领地 (前"
                     + plugin.getConfig().getInt("claim.free-claim-count", 2)
@@ -276,10 +302,12 @@ public class BaiLingDiCommand implements CommandExecutor, TabCompleter {
             player.sendMessage(
                     Component.text("  §7• §f" + c.getName() + " §7[" + c.getWorldName() + "] §a"
                                     + String.format("%,d", c.getVolume()) + "方 §7")
-                            .append(Component.text("[§e传送§7]")
-                                    .clickEvent(ClickEvent.runCommand(cmd)))
+                            .append(Component.text("[§e传送§7]").clickEvent(ClickEvent.runCommand(cmd)))
             );
         }
+        player.sendMessage(Component.text("§7或使用 ")
+                .append(Component.text("/bld claim gui").clickEvent(ClickEvent.suggestCommand("/bld claim gui")))
+                .append(Component.text(" §7打开管理面板")));
     }
 
     private void claimTp(Player player, String[] args) {
@@ -304,36 +332,14 @@ public class BaiLingDiCommand implements CommandExecutor, TabCompleter {
         if (args.length < 3) { player.sendMessage("§c用法: /bld claim trust <玩家名>"); return; }
         ClaimData cur = claimManager.getClaimAt(player.getLocation());
         if (cur == null) {
-            // 调试：显示当前位置和所有领地信息
             Location loc = player.getLocation();
             player.sendMessage("§c❌ 当前位置不在任何领地内!");
             player.sendMessage("§7  坐标: §f" + loc.getBlockX() + ", " + loc.getBlockY() + ", " + loc.getBlockZ()
                     + " §7世界: §f" + loc.getWorld().getName());
-            // 显示玩家自己在这个世界的领地
-            var myClaims = claimManager.getPlayerClaims(player);
-            var worldClaims = new ArrayList<ClaimData>();
-            for (ClaimData c : myClaims) {
-                if (c.getWorldName().equals(loc.getWorld().getName())
-                        || ("minecraft:" + c.getWorldName()).equals(loc.getWorld().getName())
-                        || c.getWorldName().equals("minecraft:" + loc.getWorld().getName())) {
-                    worldClaims.add(c);
-                }
-            }
-            if (worldClaims.isEmpty()) {
-                player.sendMessage("§7  你在这个世界没有领地");
-            } else {
-                player.sendMessage("§7  你在这个世界的领地:");
-                for (ClaimData c : worldClaims) {
-                    player.sendMessage("§7    §f" + c.getName()
-                            + " §7X:" + c.getMinX() + "~" + c.getMaxX()
-                            + " Z:" + c.getMinZ() + "~" + c.getMaxZ());
-                }
-            }
             return;
         }
         if (!cur.getOwnerUUID().equals(player.getUniqueId())) {
-            player.sendMessage("§c❌ 你不是领地 §e'" + cur.getName() + "' §c的所有者!");
-            return;
+            player.sendMessage("§c❌ 你不是领地 §e'" + cur.getName() + "' §c的所有者!"); return;
         }
         Player t = Bukkit.getPlayer(args[2]);
         if (t == null) { player.sendMessage("§c玩家不在线!"); return; }
@@ -342,17 +348,12 @@ public class BaiLingDiCommand implements CommandExecutor, TabCompleter {
         else player.sendMessage("§e该玩家已在信任列表中");
     }
 
-
     private void claimUntrust(Player player, String[] args) {
         if (args.length < 3) { player.sendMessage("§c用法: /bld claim untrust <玩家名>"); return; }
         ClaimData cur = claimManager.getClaimAt(player.getLocation());
-        if (cur == null) {
-            player.sendMessage("§c❌ 当前位置不在任何领地内!");
-            return;
-        }
+        if (cur == null) { player.sendMessage("§c❌ 当前位置不在任何领地内!"); return; }
         if (!cur.getOwnerUUID().equals(player.getUniqueId())) {
-            player.sendMessage("§c❌ 你不是领地 §e'" + cur.getName() + "' §c的所有者!");
-            return;
+            player.sendMessage("§c❌ 你不是领地 §e'" + cur.getName() + "' §c的所有者!"); return;
         }
         Player tu = Bukkit.getPlayer(args[2]);
         UUID u = tu != null ? tu.getUniqueId() : Bukkit.getOfflinePlayer(args[2]).getUniqueId();
@@ -361,14 +362,14 @@ public class BaiLingDiCommand implements CommandExecutor, TabCompleter {
         else player.sendMessage("§e该玩家不在信任列表中");
     }
 
-
     private void claimOp(Player player, String[] args) {
         if (!player.hasPermission("bailingdi.admin")) { player.sendMessage("§c没有权限!"); return; }
         if (args.length < 3) {
-            player.sendMessage("§c用法: /bld claim op <list|info|tp|remove> <玩家> [领地名]");
+            player.sendMessage("§c用法: /bld claim op <all|list|info|tp|remove> [玩家] [领地名]");
             return;
         }
         String opAction = args[2].toLowerCase();
+        if (opAction.equals("all")) { claimOpAll(player); return; }
         if (args.length < 4) { player.sendMessage("§c请指定玩家名!"); return; }
 
         OfflinePlayer target = Bukkit.getOfflinePlayer(args[3]);
@@ -405,7 +406,30 @@ public class BaiLingDiCommand implements CommandExecutor, TabCompleter {
                 if (c == null) { player.sendMessage("§c未找到该领地!"); return; }
                 claimManager.removeClaimOp(c.getId(), player);
             }
-            default -> player.sendMessage("§cOP用法: /bld claim op <list|info|tp|remove> <玩家> [领地名]");
+            default -> player.sendMessage("§cOP用法: /bld claim op <all|list|info|tp|remove> [玩家] [领地名]");
+        }
+    }
+
+    private void claimOpAll(Player player) {
+        var allClaims = claimManager.getAllClaims();
+        if (allClaims.isEmpty()) { player.sendMessage("§7服务器还没有任何领地"); return; }
+        player.sendMessage(Component.text("§e═══════ 全服领地 §7(" + allClaims.size() + "个) ═══════"));
+
+        Map<String, List<ClaimData>> grouped = new LinkedHashMap<>();
+        for (ClaimData c : allClaims.values())
+            grouped.computeIfAbsent(c.getOwnerName(), k -> new ArrayList<>()).add(c);
+
+        for (var entry : grouped.entrySet()) {
+            player.sendMessage(Component.text(""));
+            player.sendMessage(Component.text("§d" + entry.getKey() + " §7(" + entry.getValue().size() + "个)"));
+            for (ClaimData c : entry.getValue()) {
+                String tpCmd = "/bld claim op tp " + entry.getKey() + " " + c.getName();
+                player.sendMessage(
+                        Component.text("  §7• §f" + c.getName() + " §7[" + c.getWorldName() + "] §a"
+                                        + String.format("%,d", c.getVolume()) + "方 §7")
+                                .append(Component.text("[§eTP§7]").clickEvent(ClickEvent.runCommand(tpCmd)))
+                );
+            }
         }
     }
 
@@ -435,17 +459,12 @@ public class BaiLingDiCommand implements CommandExecutor, TabCompleter {
     }
 
     // ==================== 维度 ====================
-
     private void handleDimension(CommandSender sender, String[] args) {
         if (!(sender instanceof Player player)) { sender.sendMessage("§c只有玩家可用!"); return; }
         if (args.length < 2) { player.sendMessage("§c用法: /bld dimension <create|list>"); return; }
         switch (args[1].toLowerCase()) {
             case "create" -> {
-                if (args.length < 4) {
-                    player.sendMessage("§c用法: /bld dimension create <类型> <世界名>");
-                    player.sendMessage("§7类型: end, normal, flat, void, nether");
-                    return;
-                }
+                if (args.length < 4) { player.sendMessage("§c用法: /bld dimension create <类型> <世界名>"); return; }
                 dimensionCommand.createDimension(player, args[2], args[3]);
             }
             case "list" -> dimensionCommand.listDimensions(player);
@@ -458,51 +477,29 @@ public class BaiLingDiCommand implements CommandExecutor, TabCompleter {
         if (args.length < 2) { player.sendMessage("§c用法: /bld tpworld <世界名>"); return; }
         dimensionCommand.teleportToWorld(player, args[1]);
     }
-    // ==================== 长期商店 ====================
 
+    // ==================== 官方商店 ====================
     private void handleShop(CommandSender sender, String[] args) {
         if (!(sender instanceof Player player)) { sender.sendMessage("§c只有玩家可用!"); return; }
-
-        // 无参数 → 打开商店
-        if (args.length < 2) {
-            serverShopGUI.open(player);
-            return;
-        }
-
+        if (args.length < 2) { serverShopGUI.open(player); return; }
         String action = args[1].toLowerCase();
 
         switch (action) {
             case "add" -> {
-                if (!player.hasPermission("bailingdi.admin")) {
-                    player.sendMessage("§c没有权限!"); return;
-                }
+                if (!player.hasPermission("bailingdi.admin")) { player.sendMessage("§c没有权限!"); return; }
                 if (args.length < 4) {
                     player.sendMessage("§c用法: /bld shop add <购买价> <回收价>");
                     player.sendMessage("§7手持要上架的物品，购买价/回收价设为0表示禁用该方向");
                     return;
                 }
                 ItemStack hand = player.getInventory().getItemInMainHand();
-                if (hand.getType().isAir()) {
-                    player.sendMessage("§c❌ 请手持要上架的物品!");
-                    return;
-                }
-                if (selectionManager.isWand(hand)) {
-                    player.sendMessage("§c❌ 选区工具不可上架!");
-                    return;
-                }
+                if (hand.getType().isAir()) { player.sendMessage("§c❌ 请手持要上架的物品!"); return; }
+                if (selectionManager.isWand(hand)) { player.sendMessage("§c❌ 选区工具不可上架!"); return; }
                 double buyPrice, sellPrice;
-                try {
-                    buyPrice = Double.parseDouble(args[2]);
-                    sellPrice = Double.parseDouble(args[3]);
-                } catch (NumberFormatException e) {
-                    player.sendMessage("§c价格必须是数字!"); return;
-                }
-                if (buyPrice < 0 || sellPrice < 0) {
-                    player.sendMessage("§c价格不能为负!"); return;
-                }
-                if (buyPrice == 0 && sellPrice == 0) {
-                    player.sendMessage("§c购买价和回收价不能都为0!"); return;
-                }
+                try { buyPrice = Double.parseDouble(args[2]); sellPrice = Double.parseDouble(args[3]); }
+                catch (NumberFormatException e) { player.sendMessage("§c价格必须是数字!"); return; }
+                if (buyPrice < 0 || sellPrice < 0) { player.sendMessage("§c价格不能为负!"); return; }
+                if (buyPrice == 0 && sellPrice == 0) { player.sendMessage("§c购买价和回收价不能都为0!"); return; }
 
                 ServerShopItem item = serverShopManager.addItem(hand, buyPrice, sellPrice);
                 player.sendMessage("§a✅ 已上架 §f" + getItemDisplay(hand) + " §a到官方商店!");
@@ -513,103 +510,74 @@ public class BaiLingDiCommand implements CommandExecutor, TabCompleter {
             default -> {
                 player.sendMessage("§c用法:");
                 player.sendMessage("§7  /bld shop §f- 打开官方商店");
-                if (player.hasPermission("bailingdi.admin")) {
+                if (player.hasPermission("bailingdi.admin"))
                     player.sendMessage("§7  /bld shop add <购买价> <回收价> §f- 手持物品上架");
-                    player.sendMessage("§7  §o购买价=玩家购买需付，回收价=玩家回收获得，0=禁用");
-                }
             }
         }
     }
 
     private String getItemDisplay(ItemStack item) {
-        if (item.hasItemMeta() && item.getItemMeta().hasDisplayName()) {
+        if (item.hasItemMeta() && item.getItemMeta().hasDisplayName())
             return item.getItemMeta().displayName().toString();
-        }
         return item.getType().name().toLowerCase().replace("_", " ");
     }
 
-
     // ==================== Tab 补全 ====================
-
     @Override
     public @Nullable List<String> onTabComplete(@NotNull CommandSender sender, @NotNull Command command,
                                                 @NotNull String alias, @NotNull String[] args) {
         List<String> out = new ArrayList<>();
         if (args.length == 1) {
             for (String s : List.of("help","market","shop","trade","sell",
-                    "balance","bal","money","pay","setbal",
+                    "balance","bal","money","pay","setbal","baltop",
                     "claim","dimension","dim","tpworld","reload","save"))
                 if (s.startsWith(args[0].toLowerCase())) out.add(s);
         } else if (args.length == 2) {
             switch (args[0].toLowerCase()) {
                 case "claim" -> out.addAll(filter(List.of(
-                        "wand","create","info","list","tp","remove","trust","untrust","op"), args[1]));
+                        "gui","wand","create","info","list","tp","remove","trust","untrust","op"), args[1]));
                 case "dimension","dim" -> out.addAll(filter(List.of("create","list"), args[1]));
-                case "shop" -> {
-                    if (sender.hasPermission("bailingdi.admin"))
-                        out.addAll(filter(List.of("add"), args[1]));
-                }
                 case "tpworld" -> Bukkit.getWorlds().forEach(w -> {
                     if (w.getName().toLowerCase().startsWith(args[1].toLowerCase())) out.add(w.getName());
                 });
                 case "pay","setbal" -> Bukkit.getOnlinePlayers().forEach(p -> {
                     if (p.getName().toLowerCase().startsWith(args[1].toLowerCase())) out.add(p.getName());
                 });
+                case "shop" -> {
+                    if (sender.hasPermission("bailingdi.admin"))
+                        out.addAll(filter(List.of("add"), args[1]));
+                }
             }
         } else if (args.length == 3) {
             String sub = args[0].toLowerCase();
-            // 维度创建 → 类型补全
-            if ((sub.equals("dimension") || sub.equals("dim"))
-                    && args[1].equalsIgnoreCase("create"))
+            if ((sub.equals("dimension") || sub.equals("dim")) && args[1].equalsIgnoreCase("create"))
                 out.addAll(filter(List.of("end","normal","flat","void","nether"), args[2]));
-
-            // claim op → 子命令补全
             if (sub.equals("claim") && args[1].equalsIgnoreCase("op"))
-                out.addAll(filter(List.of("list","info","tp","remove"), args[2]));
-
-            // claim tp <领地名> → 补全自己的领地
-            if (sub.equals("claim") && args[1].equalsIgnoreCase("tp") && sender instanceof Player player) {
+                out.addAll(filter(List.of("all","list","info","tp","remove"), args[2]));
+            if (sub.equals("claim") && (args[1].equalsIgnoreCase("tp") || args[1].equalsIgnoreCase("remove"))
+                    && sender instanceof Player player) {
                 for (ClaimData c : claimManager.getPlayerClaims(player))
-                    if (c.getName().toLowerCase().startsWith(args[2].toLowerCase()))
-                        out.add(c.getName());
+                    if (c.getName().toLowerCase().startsWith(args[2].toLowerCase())) out.add(c.getName());
             }
-            // claim remove <领地名> → 补全自己的领地
-            if (sub.equals("claim") && args[1].equalsIgnoreCase("remove") && sender instanceof Player player) {
-                for (ClaimData c : claimManager.getPlayerClaims(player))
-                    if (c.getName().toLowerCase().startsWith(args[2].toLowerCase()))
-                        out.add(c.getName());
-            }
-            // claim trust <玩家名> → 在线玩家
             if (sub.equals("claim") && (args[1].equalsIgnoreCase("trust") || args[1].equalsIgnoreCase("untrust"))) {
                 for (Player p : Bukkit.getOnlinePlayers())
-                    if (p.getName().toLowerCase().startsWith(args[2].toLowerCase()))
-                        out.add(p.getName());
+                    if (p.getName().toLowerCase().startsWith(args[2].toLowerCase())) out.add(p.getName());
             }
-
         } else if (args.length == 4) {
-            String sub = args[0].toLowerCase();
-            // claim op <list|info|tp|remove> <玩家> → 在线玩家
-            if (sub.equals("claim") && args[1].equalsIgnoreCase("op")) {
+            if (args[0].equalsIgnoreCase("claim") && args[1].equalsIgnoreCase("op")) {
                 for (Player p : Bukkit.getOnlinePlayers())
-                    if (p.getName().toLowerCase().startsWith(args[3].toLowerCase()))
-                        out.add(p.getName());
+                    if (p.getName().toLowerCase().startsWith(args[3].toLowerCase())) out.add(p.getName());
             }
-
         } else if (args.length == 5) {
-            String sub = args[0].toLowerCase();
-            // claim op info/tp/remove <玩家> <领地名>
-            if (sub.equals("claim") && args[1].equalsIgnoreCase("op")) {
+            if (args[0].equalsIgnoreCase("claim") && args[1].equalsIgnoreCase("op")) {
                 String opAction = args[2].toLowerCase();
                 if (opAction.equals("info") || opAction.equals("tp") || opAction.equals("remove")) {
                     OfflinePlayer target = Bukkit.getOfflinePlayer(args[3]);
                     for (ClaimData c : claimManager.getPlayerClaimsByUUID(target.getUniqueId()))
-                        if (c.getName().toLowerCase().startsWith(args[4].toLowerCase()))
-                            out.add(c.getName());
+                        if (c.getName().toLowerCase().startsWith(args[4].toLowerCase())) out.add(c.getName());
                 }
             }
         }
-
-
         return out;
     }
 

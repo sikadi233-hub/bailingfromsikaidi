@@ -71,7 +71,10 @@ public class EconomyManager {
                 }
             }
         }
+
+        plugin.getLogger().info("经济数据已加载: " + balances.size() + " 个账户, " + allMarketItems.size() + " 件商品");  // ← 就这行
     }
+
     /**
      * 计算上架押金
      */
@@ -95,27 +98,37 @@ public class EconomyManager {
      * 保存所有经济数据
      */
     public void saveAll() {
-        dataConfig = new YamlConfiguration();
+        // 备份
+        if (dataFile.exists() && dataFile.length() > 0) {
+            File backup = new File(plugin.getDataFolder(), "economy_backup.yml");
+            try {
+                java.nio.file.Files.copy(dataFile.toPath(), backup.toPath(),
+                        java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            } catch (IOException e) {
+                plugin.getLogger().warning("备份经济数据失败: " + e.getMessage());
+            }
+        }
 
-        // 保存余额
+        dataConfig = new YamlConfiguration();
         for (Map.Entry<UUID, Double> entry : balances.entrySet()) {
             dataConfig.set("balances." + entry.getKey().toString(), entry.getValue());
         }
-
-        // 清空并保存市场
         dataConfig.set("market", null);
         int index = 0;
         for (MarketItem item : allMarketItems) {
             dataConfig.set("market." + index, item.serialize());
             index++;
         }
-
         try {
             dataConfig.save(dataFile);
         } catch (IOException e) {
             plugin.getLogger().severe("无法保存经济数据: " + e.getMessage());
         }
     }
+    public Map<UUID, Double> getAllBalances() {
+        return new HashMap<>(balances);
+    }
+
 
     // ============ 余额相关 ============
 

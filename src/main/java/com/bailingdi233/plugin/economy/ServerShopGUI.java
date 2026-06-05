@@ -68,21 +68,21 @@ public class ServerShopGUI implements Listener {
 
         lore.add(Component.text(""));
         if (shopItem.canBuy()) {
-            lore.add(Component.text("§a▶ 左键购买 §7| §e"
-                    + String.format("%.2f", shopItem.getBuyPrice()) + " ⛃"));
+            lore.add(Component.text("§a◀ 左键买x1   §aShift+左键买x64"));
+            lore.add(Component.text("§7  单价: §e" + String.format("%.2f", shopItem.getBuyPrice()) + " ⛃"));
         } else {
             lore.add(Component.text("§8▶ 不可购买"));
         }
         if (shopItem.canSell()) {
-            lore.add(Component.text("§c▶ 右键回收 §7| §e"
-                    + String.format("%.2f", shopItem.getSellPrice()) + " ⛃"));
+            lore.add(Component.text("§c▶ 右键卖x1   §cShift+右键卖x64"));
+            lore.add(Component.text("§7  单价: §e" + String.format("%.2f", shopItem.getSellPrice()) + " ⛃"));
         } else {
             lore.add(Component.text("§8▶ 不可回收"));
         }
 
         if (player.hasPermission("bailingdi.admin")) {
             lore.add(Component.text(""));
-            lore.add(Component.text("§d◇ Shift+右键 = §c下架商品"));
+            lore.add(Component.text("§d◇ 中键点击 = §c下架"));
         }
 
         meta.lore(lore);
@@ -97,6 +97,84 @@ public class ServerShopGUI implements Listener {
         btn.setItemMeta(meta);
         return btn;
     }
+    /** 购买指定数量 */
+    private void buyItem(Player player, ServerShopItem shopItem, int amount) {
+        double totalCost = shopItem.getBuyPrice() * amount;
+        double bal = economyManager.getBalance(player);
+
+        // 计算实际能买多少
+        int maxAffordable = (int) (bal / shopItem.getBuyPrice());
+        if (maxAffordable <= 0) {
+            player.sendMessage("§c❌ 余额不足! 单价 §6"
+                    + economyManager.formatBalance(shopItem.getBuyPrice())
+                    + " §c，你有 §6" + economyManager.formatBalance(bal));
+            player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 1f, 0.5f);
+            return;
+        }
+
+        int actualAmount = Math.min(amount, maxAffordable);
+        totalCost = shopItem.getBuyPrice() * actualAmount;
+
+        economyManager.withdraw(player, totalCost);
+
+        ItemStack give = shopItem.getDisplayItem();
+        give.setAmount(actualAmount);
+        player.getInventory().addItem(give).forEach((k, v) ->
+                player.getWorld().dropItem(player.getLocation(), v));
+
+        player.sendMessage("§a✅ 购买了 §f" + getItemName(shopItem.getDisplayItem())
+                + " §fx" + actualAmount
+                + " §a花费 §6" + economyManager.formatBalance(totalCost));
+        player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 1f, 1.5f);
+    }
+
+    /** 回收指定数量 */
+    private void sellItem(Player player, ServerShopItem shopItem, int amount) {
+        ItemStack target = shopItem.getDisplayItem();
+
+        // 计算背包里有多少
+        int owned = countInInventory(player, target);
+        if (owned <= 0) {
+            player.sendMessage("§c❌ 背包中没有 §f" + getItemName(target) + " §c可回收!");
+            player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 1f, 0.5f);
+            return;
+        }
+
+        int actualAmount = Math.min(amount, owned);
+        double totalEarn = shopItem.getSellPrice() * actualAmount;
+
+        removeFromInventory(player, target, actualAmount);
+        economyManager.addBalance(player, totalEarn);
+
+        player.sendMessage("§a✅ 回收了 §f" + getItemName(target)
+                + " §fx" + actualAmount
+                + " §a获得 §6" + economyManager.formatBalance(totalEarn));
+        player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 1f, 1.2f);
+    }
+
+    /** 统计背包中匹配物品数量 */
+    private int countInInventory(Player player, ItemStack target) {
+        int count = 0;
+        for (ItemStack item : player.getInventory().getContents()) {
+            if (item != null && item.isSimilar(target)) {
+                count += item.getAmount();
+            }
+        }
+        return count;
+    }
+
+    /** 从背包移除指定数量 */
+    private void removeFromInventory(Player player, ItemStack target, int amount) {
+        int remaining = amount;
+        for (ItemStack item : player.getInventory().getContents()) {
+            if (item == null || !item.isSimilar(target)) continue;
+            int take = Math.min(remaining, item.getAmount());
+            item.setAmount(item.getAmount() - take);
+            remaining -= take;
+            if (remaining <= 0) break;
+        }
+    }
+
 
     private ItemStack infoBtn(Player player) {
         ItemStack btn = new ItemStack(Material.PAPER);
@@ -136,8 +214,8 @@ public class ServerShopGUI implements Listener {
             if (idx >= all.size()) return;
             ServerShopItem shopItem = all.get(idx);
 
-            // Shift+右键 = OP下架
-            if (event.getClick().isShiftClick() && event.getClick().isRightClick()
+            // OP下架：中键点击
+            if (event.getClick() == org.bukkit.event.inventory.ClickType.MIDDLE
                     && player.hasPermission("bailingdi.admin")) {
                 shopManager.removeItem(shopItem.getId());
                 player.sendMessage("§d🛡 已下架 §f" + getItemName(shopItem.getDisplayItem()));
@@ -146,41 +224,38 @@ public class ServerShopGUI implements Listener {
                 return;
             }
 
-            // 左键 = 购买
-            if (event.getClick().isLeftClick() && shopItem.canBuy()) {
-                double bal = economyManager.getBalance(player);
-                if (bal < shopItem.getBuyPrice()) {
-                    player.sendMessage("§c❌ 余额不足! 需要 §6"
-                            + economyManager.formatBalance(shopItem.getBuyPrice())
-                            + " §c，你有 §6" + economyManager.formatBalance(bal));
-                    player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 1f, 0.5f);
-                    return;
-                }
-                economyManager.withdraw(player, shopItem.getBuyPrice());
-                ItemStack give = shopItem.getDisplayItem();
-                give.setAmount(1);
-                player.getInventory().addItem(give).forEach((k, v) ->
-                        player.getWorld().dropItem(player.getLocation(), v));
-                player.sendMessage("§a✅ 购买了 §f" + getItemName(shopItem.getDisplayItem())
-                        + " §a花费 §6" + economyManager.formatBalance(shopItem.getBuyPrice()));
-                player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 1f, 1.5f);
+            // 左键 = 购买1个
+            if (event.getClick().isLeftClick() && !event.getClick().isShiftClick() && shopItem.canBuy()) {
+                buyItem(player, shopItem, 1);
                 return;
             }
 
-            // 右键 = 回收
-            if (event.getClick().isRightClick() && shopItem.canSell() && !event.getClick().isShiftClick()) {
-                ItemStack target = shopItem.getDisplayItem();
-                if (!removeOneFromInventory(player, target)) {
-                    player.sendMessage("§c❌ 背包中没有 §f" + getItemName(target) + " §c可回收!");
-                    player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 1f, 0.5f);
-                    return;
-                }
-                economyManager.addBalance(player, shopItem.getSellPrice());
-                player.sendMessage("§a✅ 回收了 §f" + getItemName(target)
-                        + " §a获得 §6" + economyManager.formatBalance(shopItem.getSellPrice()));
-                player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 1f, 1.2f);
+            // Shift+左键 = 购买1组
+            if (event.getClick().isLeftClick() && event.getClick().isShiftClick() && shopItem.canBuy()) {
+                buyItem(player, shopItem, shopItem.getDisplayItem().getMaxStackSize());
                 return;
             }
+
+            // 右键 = 回收1个
+            if (event.getClick().isRightClick() && !event.getClick().isShiftClick() && shopItem.canSell()) {
+                sellItem(player, shopItem, 1);
+                return;
+            }
+
+            // Shift+右键 = 回收1组（所有人通用）
+            if (event.getClick().isRightClick() && event.getClick().isShiftClick() && shopItem.canSell()) {
+                sellItem(player, shopItem, shopItem.getDisplayItem().getMaxStackSize());
+                return;
+            }
+
+
+            if (event.getClick().isRightClick() && event.getClick().isShiftClick() && shopItem.canSell()
+                    && !player.hasPermission("bailingdi.admin")) {
+                int stackSize = shopItem.getDisplayItem().getMaxStackSize();
+                sellItem(player, shopItem, stackSize);
+                return;
+            }
+
         }
     }
 
