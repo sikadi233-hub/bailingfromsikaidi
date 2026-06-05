@@ -4,7 +4,7 @@ main: com.bailingdi233.plugin.BaiLingDi233
 api-version: "1.21.11"
 description: "独立经济系统 + 领地系统 + 维度生成 | BaiLingDi233"
 author: sikadi233
-website: https://github.com/sikadi233-hub/BaiLingDi233
+website: https://github.com/sikadi233-hub
 
 commands:
   BaiLingDi:
