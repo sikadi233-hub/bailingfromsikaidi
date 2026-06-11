@@ -196,8 +196,15 @@ public class ServerShopGUI implements Listener {
         if (!title.contains("BaiLingDi233 官方商店")) return;
         if (!(event.getWhoClicked() instanceof Player player)) return;
 
+        // ★ 玩家背包点击 → 放行，不拦截
+        int rawSlot = event.getRawSlot();
+        int topSize = event.getView().getTopInventory().getSize();
+        if (rawSlot >= topSize) {
+            event.setCancelled(false);
+            return;
+        }
         event.setCancelled(true);
-        int slot = event.getSlot();
+        int slot = rawSlot;
         int page = pages.getOrDefault(player.getUniqueId(), 0);
         List<ServerShopItem> all = shopManager.getAllItems();
 

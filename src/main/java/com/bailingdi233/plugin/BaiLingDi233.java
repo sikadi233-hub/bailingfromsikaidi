@@ -10,6 +10,8 @@ import com.bailingdi233.plugin.economy.*;
 import org.bukkit.Bukkit;
 import org.bukkit.plugin.java.JavaPlugin;
 import com.bailingdi233.plugin.claim.ClaimGUI;
+import com.bailingdi233.plugin.claim.ClaimGUI;
+
 
 
 public class BaiLingDi233 extends JavaPlugin {
@@ -40,7 +42,7 @@ public class BaiLingDi233 extends JavaPlugin {
         claimManager = new ClaimManager(this);
         selectionManager = new SelectionManager(this);
         dimensionCommand = new DimensionCommand(this);
-
+        Bukkit.getPluginManager().registerEvents(new MainMenuGUI(this), this);
         Bukkit.getPluginManager().registerEvents(new EconomyListener(this, economyManager, marketGUI), this);
         Bukkit.getPluginManager().registerEvents(new ClaimListener(this, claimManager, selectionManager), this);
         Bukkit.getPluginManager().registerEvents(marketGUI, this);

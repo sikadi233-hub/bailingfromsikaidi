@@ -112,13 +112,20 @@ public class MarketGUI implements Listener {
     }
 
 
-    @EventHandler
     public void onInventoryClick(InventoryClickEvent event) {
         if (!(event.getView().title().toString().contains("BaiLingDi233 市场"))) return;
         if (!(event.getWhoClicked() instanceof Player player)) return;
 
+        // ★ 背包穿透修复
+        int rawSlot = event.getRawSlot();
+        int topSize = event.getView().getTopInventory().getSize();
+        if (rawSlot >= topSize) {
+            event.setCancelled(false);
+            return;
+        }
+
         event.setCancelled(true);
-        int slot = event.getSlot();
+        int slot = rawSlot;
         int page = playerPages.getOrDefault(player.getUniqueId(), 0);
         List<MarketItem> allItems = economyManager.getAllMarketItems();
 

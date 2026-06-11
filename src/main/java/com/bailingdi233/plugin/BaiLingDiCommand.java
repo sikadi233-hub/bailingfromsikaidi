@@ -69,6 +69,10 @@ public class BaiLingDiCommand implements CommandExecutor, TabCompleter {
             case "reload"          -> adminOnly(sender, () -> { plugin.reloadConfig(); sender.sendMessage("§a✅ 已重载!"); });
             case "save"            -> adminOnly(sender, () -> { economyManager.saveAll(); claimManager.saveAll(); serverShopManager.saveAll(); sender.sendMessage("§a✅ 已保存!"); });
             case "shop"            -> handleShop(sender, args);
+            case "cd" -> {
+                if (sender instanceof Player player) new MainMenuGUI(plugin).open(player);
+                else sender.sendMessage("§c只有玩家可用!");
+            }
             case "baltop" -> {
                 if (args.length >= 2 && args[1].equalsIgnoreCase("all") && sender.hasPermission("bailingdi.admin")) {
                     handleBalTop(sender, 0);
