@@ -1,0 +1,78 @@
+balances:
+  6acab41a-1be5-332b-9967-d8cbe632ed80: 79464.0
+  c602177e-c717-339f-8d6a-1e2686cacbb2: 10100.0
+  8fe2f440-7b78-3fa0-ab08-bde3c86bffb8: 26386.0
+  de42928b-0110-381d-a9a7-008488124277: 252273.0
+  f2d7fd14-a145-3ebe-a52a-1c635bf2ba40: 201845.2
+  bea7828e-d717-3b2e-ae56-220bdfb84a76: 100.0
+  b7fff914-881c-302d-818c-ea1fe62d05e0: 135489.0
+  f31a2564-9ef8-39e2-88fa-789a4eed41ec: 2893698.8000001153
+  c83d67c4-f719-37e6-84da-1ddc08ac0fab: 200100.0
+  22dd6893-390e-352f-880a-7a9cf9bf144e: 24201.799999999992
+  d7fddc98-5262-3336-8d3a-c79c89b1e02c: 4909378.199999958
+  cfe40657-0483-3d9c-bc87-c313cc3a0808: 100.0
+  f6ca17ba-04d6-3552-a760-32eff0527867: 590.0
+  ec4e10f4-9ed1-3303-8ce0-06612e2e6757: 29.5
+  d634fdc8-8862-3d66-80fa-d3e2e12c5a9d: 100.0
+  f6fbafe5-888b-3194-9297-4b8106af6e2c: 19008.0
+  eb17a242-5e4e-39cd-ac34-57e3b6445b90: 2100.0
+  82b3c89a-b01e-3b2b-a164-114c688c88e2: 48513.0
+  6e60ed4d-0de2-3fe2-94f0-10595cf789e8: 9600.0
+  94e8519b-6a54-3fd8-b8ba-2c5d101e1f18: 6.76767144507001E11
+  23254fad-0942-37a5-beb5-a95e5e1817c3: 7440.0
+  7b685824-b83c-303a-afd4-a1cc1165b3a8: 3063.6
+  cc30514c-f7ac-3904-88e8-55ae92a53316: 5100.0
+  b0017972-f9d3-3c77-8cc0-f5aa8f494e90: 6072.0
+  c64556ab-c5d6-31e8-bb6c-31e8a0c34671: 100.0
+  1bd45274-68a3-3889-9547-616b1e1a12d4: 1316.0
+  8501f547-ce24-3c44-bf18-eddbe1acc621: 100.0
+  1c91a64e-c1c1-384e-b125-c098798afc4d: 41440.0
+  a30bf4fe-4c5e-3107-a10e-7ff4a65ab861: 100.0
+  a3517d95-7371-37ba-9a3e-97cf62e527b6: 100.0
+  65997e3c-5a56-32fa-b5bd-96a8a838d64a: 3737811.4000001065
+  6d3fded5-b0df-3753-a344-4455fbbc5824: 88058.0
+  ae41118a-ad6f-3cca-bc48-1bd6c13d0078: 1289236.0
+  6c559867-f655-3cdd-b5d7-f84b39aa353b: 100.0
+  464aaab7-cb47-3ba8-9c28-9507e103fd84: 6.800000000000004
+  51b8635d-9020-33e1-be80-46b14c77f8d8: 100.0
+  986f78b5-94f6-3159-aecb-37169985db56: 100.0
+  6acb499c-753f-3d17-806e-4d91bdd3fde8: 282.89999999999964
+market:
+  '0':
+    id: 81fdb378-7122-4d5a-b64c-344385d5db9f
+    seller-uuid: d7fddc98-5262-3336-8d3a-c79c89b1e02c
+    seller-name: Sonbrella
+    item:
+      DataVersion: 4671
+      id: minecraft:diamond_leggings
+      count: 1
+      components:
+        minecraft:enchantments: '{"minecraft:fire_protection":4,"minecraft:unbreaking":3}'
+      schema_version: 1
+    price: 90.0
+    deposit: 9.0
+    listed-time: 1780802220884
+  '1':
+    id: 8d5e54fb-d8c8-4971-b630-3278e84b4894
+    seller-uuid: 22dd6893-390e-352f-880a-7a9cf9bf144e
+    seller-name: QIUOYU
+    item:
+      DataVersion: 4671
+      id: minecraft:redstone
+      count: 11
+      schema_version: 1
+    price: 1.0
+    deposit: 0.1
+    listed-time: 1781008280852
+  '2':
+    id: c5242292-2ccf-49d9-b257-87ff50dfef94
+    seller-uuid: 22dd6893-390e-352f-880a-7a9cf9bf144e
+    seller-name: QIUOYU
+    item:
+      DataVersion: 4671
+      id: minecraft:redstone
+      count: 7
+      schema_version: 1
+    price: 1.0
+    deposit: 0.1
+    listed-time: 1781008303875

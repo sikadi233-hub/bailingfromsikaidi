@@ -1,0 +1,50 @@
+name: BaiLingDi233
+version: "${version}"
+main: com.bailingdi233.plugin.BaiLingDi233
+api-version: "1.21.11"
+description: "独立经济系统 + 领地系统 + 维度生成 | BaiLingDi233"
+author: sikadi233
+website: https://github.com/sikadi233-hub
+
+commands:
+  BaiLingDi:
+    description: "BaiLingDi233 插件主命令"
+    aliases: [bld, bld233]
+  cd:
+    description: "打开主菜单"
+    aliases: [ ]
+    usage: |
+      /bld help - 查看帮助
+      /bld market - 打开市场
+      /bld trade - 上架物品
+      /bld balance - 查看余额
+      /bld claim create <领地名称> - 创建领地
+      /bld claim info - 查看领地信息
+      /bld claim remove <领地名称> - 删除领地
+      /bld claim wand - 获取选区工具
+      /bld dimension create <类型> <名称> - 管理员创建维度
+
+permissions:
+  bailingdi.market:
+    description: "允许使用市场交易"
+    default: true
+  bailingdi.trade:
+    description: "允许上架物品"
+    default: true
+  bailingdi.claim:
+    description: "允许使用领地系统"
+    default: true
+  bailingdi.dimension.create:
+    description: "允许创建维度"
+    default: op
+  bailingdi.admin:
+    description: "管理员权限"
+    default: op
+  bailingdi.clan:
+    description: "小队系统"
+    default: true
+  bailingdi.title:
+    description: "称号系统"
+    default: true
+
+

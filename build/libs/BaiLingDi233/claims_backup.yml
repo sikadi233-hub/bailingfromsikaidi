@@ -1,0 +1,349 @@
+claims:
+  '0':
+    id: ed941386-221e-430f-a430-586d6b03111c
+    owner-uuid: ae41118a-ad6f-3cca-bc48-1bd6c13d0078
+    owner-name: z_ht
+    name: 蘑菇岛
+    world: world
+    min-x: -593882
+    min-y: 62
+    min-z: -93397
+    max-x: -593721
+    max-y: 62
+    max-z: -93215
+    created-time: 1780752264919
+    trusted: []
+  '1':
+    id: 22ec7dfd-46d6-4ff7-a52f-a3cfe874d5e6
+    owner-uuid: de42928b-0110-381d-a9a7-008488124277
+    owner-name: chzym
+    name: 总库
+    world: world
+    min-x: 207
+    min-y: 57
+    min-z: -179
+    max-x: 217
+    max-y: 57
+    max-z: -167
+    created-time: 1780739966598
+    trusted:
+    - 6acab41a-1be5-332b-9967-d8cbe632ed80
+    - f2d7fd14-a145-3ebe-a52a-1c635bf2ba40
+    - 65997e3c-5a56-32fa-b5bd-96a8a838d64a
+  '2':
+    id: 097044ad-b22a-433f-a3a7-0f3f978e6a7d
+    owner-uuid: a30bf4fe-4c5e-3107-a10e-7ff4a65ab861
+    owner-name: kas9527
+    name: ld1
+    world: world
+    min-x: 1578
+    min-y: 62
+    min-z: 1383
+    max-x: 1705
+    max-y: 62
+    max-z: 1478
+    created-time: 1780837586473
+    trusted: []
+  '3':
+    id: 6a7de711-896b-44df-8a63-ebdea64c650c
+    owner-uuid: 1c91a64e-c1c1-384e-b125-c098798afc4d
+    owner-name: lklkyc
+    name: 猪人塔
+    world: world_nether
+    min-x: -74307
+    min-y: 127
+    min-z: -11681
+    max-x: -74260
+    max-y: 173
+    max-z: -11645
+    created-time: 1780739813070
+    trusted:
+    - f31a2564-9ef8-39e2-88fa-789a4eed41ec
+    - d7fddc98-5262-3336-8d3a-c79c89b1e02c
+  '4':
+    id: 4b0eed13-1427-471c-8806-c10402ca2da6
+    owner-uuid: 65997e3c-5a56-32fa-b5bd-96a8a838d64a
+    owner-name: boluo
+    name: 菠萝的小窝
+    world: world
+    min-x: 288
+    min-y: 82
+    min-z: -191
+    max-x: 316
+    max-y: 82
+    max-z: -163
+    created-time: 1780842292213
+    trusted: []
+  '5':
+    id: 622ece3d-8b28-48d0-9b06-531bbd0a37d7
+    owner-uuid: f31a2564-9ef8-39e2-88fa-789a4eed41ec
+    owner-name: Gatbsy_Dale
+    name: 巴巴博弈
+    world: world
+    min-x: 226
+    min-y: 70
+    min-z: -201
+    max-x: 245
+    max-y: 77
+    max-z: -187
+    created-time: 1780947702095
+    trusted:
+    - ae41118a-ad6f-3cca-bc48-1bd6c13d0078
+  '6':
+    id: 9db0a706-6ebc-40b8-87d4-e7dcfa55efe2
+    owner-uuid: 23254fad-0942-37a5-beb5-a95e5e1817c3
+    owner-name: sikadi233
+    name: '520'
+    world: world
+    min-x: 265
+    min-y: 62
+    min-z: -280
+    max-x: 267
+    max-y: 62
+    max-z: -262
+    created-time: 1780816266734
+    trusted:
+    - de42928b-0110-381d-a9a7-008488124277
+  '7':
+    id: 4c809fcc-3900-4f90-b3c2-a7655e847bb2
+    owner-uuid: d7fddc98-5262-3336-8d3a-c79c89b1e02c
+    owner-name: Sonbrella
+    name: manbo的家
+    world: world
+    min-x: -74
+    min-y: 71
+    min-z: 111
+    max-x: -42
+    max-y: 89
+    max-z: 194
+    created-time: 1780924245731
+    trusted:
+    - c602177e-c717-339f-8d6a-1e2686cacbb2
+    - f31a2564-9ef8-39e2-88fa-789a4eed41ec
+    - c64556ab-c5d6-31e8-bb6c-31e8a0c34671
+    - 1c91a64e-c1c1-384e-b125-c098798afc4d
+    - 65997e3c-5a56-32fa-b5bd-96a8a838d64a
+  '8':
+    id: d99d5941-ff4e-437f-bd05-f933abc9489c
+    owner-uuid: b7fff914-881c-302d-818c-ea1fe62d05e0
+    owner-name: Damnsquid
+    name: Youyu
+    world: world
+    min-x: 29999904
+    min-y: 88
+    min-z: 217
+    max-x: 29999983
+    max-y: 103
+    max-z: 330
+    created-time: 1780968058305
+    trusted: []
+  '9':
+    id: 880eee14-d5f9-4ed6-95ad-f3c2d1d3f766
+    owner-uuid: de42928b-0110-381d-a9a7-008488124277
+    owner-name: chzym
+    name: '1'
+    world: world
+    min-x: 261
+    min-y: 62
+    min-z: -273
+    max-x: 261
+    max-y: 62
+    max-z: -273
+    created-time: 1780816297534
+    trusted: []
+  '10':
+    id: 377bd347-fdd9-49bd-869a-72a03b57f4e5
+    owner-uuid: d7fddc98-5262-3336-8d3a-c79c89b1e02c
+    owner-name: Sonbrella
+    name: 基地2
+    world: world
+    min-x: -592253
+    min-y: 62
+    min-z: -91579
+    max-x: -592156
+    max-y: 78
+    max-z: -91520
+    created-time: 1780920307198
+    trusted:
+    - de42928b-0110-381d-a9a7-008488124277
+    - bea7828e-d717-3b2e-ae56-220bdfb84a76
+    - f31a2564-9ef8-39e2-88fa-789a4eed41ec
+    - ae41118a-ad6f-3cca-bc48-1bd6c13d0078
+    - c64556ab-c5d6-31e8-bb6c-31e8a0c34671
+    - 1c91a64e-c1c1-384e-b125-c098798afc4d
+    - 65997e3c-5a56-32fa-b5bd-96a8a838d64a
+  '11':
+    id: 639e1205-8b3d-4814-98ea-7cd828db9aeb
+    owner-uuid: 6d3fded5-b0df-3753-a344-4455fbbc5824
+    owner-name: Iphone8ProMax
+    name: 木叶村
+    world: world
+    min-x: -950940
+    min-y: 57
+    min-z: 151918
+    max-x: -950877
+    max-y: 85
+    max-z: 151947
+    created-time: 1780929178082
+    trusted:
+    - 82b3c89a-b01e-3b2b-a164-114c688c88e2
+  '12':
+    id: 4c310cd6-136c-4eac-85ab-56543f4b6302
+    owner-uuid: eb17a242-5e4e-39cd-ac34-57e3b6445b90
+    owner-name: ZCX
+    name: zcxhome
+    world: world
+    min-x: 38
+    min-y: 71
+    min-z: -109
+    max-x: 60
+    max-y: 72
+    max-z: -92
+    created-time: 1781011607750
+    trusted: []
+  '13':
+    id: 0fbc4643-dfa3-421b-8512-07a1fbfaa4dc
+    owner-uuid: f31a2564-9ef8-39e2-88fa-789a4eed41ec
+    owner-name: Gatbsy_Dale
+    name: 合金信标
+    world: world
+    min-x: 209
+    min-y: 62
+    min-z: -205
+    max-x: 219
+    max-y: 69
+    max-z: -195
+    created-time: 1781099868552
+    trusted: []
+  '14':
+    id: 4e284854-34fa-4aee-9e8f-a4a5a879a7ad
+    owner-uuid: d7fddc98-5262-3336-8d3a-c79c89b1e02c
+    owner-name: Sonbrella
+    name: 女巫
+    world: world
+    min-x: -599210
+    min-y: 62
+    min-z: -93937
+    max-x: -599150
+    max-y: 78
+    max-z: -93889
+    created-time: 1780714138055
+    trusted:
+    - f31a2564-9ef8-39e2-88fa-789a4eed41ec
+    - ae41118a-ad6f-3cca-bc48-1bd6c13d0078
+  '15':
+    id: f01a3da3-e69c-4d0a-a700-e7a15d786de0
+    owner-uuid: d7fddc98-5262-3336-8d3a-c79c89b1e02c
+    owner-name: Sonbrella
+    name: 猪人农场
+    world: world
+    min-x: -594327
+    min-y: 62
+    min-z: -93322
+    max-x: -594301
+    max-y: 109
+    max-z: -93293
+    created-time: 1780727875899
+    trusted:
+    - c602177e-c717-339f-8d6a-1e2686cacbb2
+    - de42928b-0110-381d-a9a7-008488124277
+    - b7fff914-881c-302d-818c-ea1fe62d05e0
+    - f31a2564-9ef8-39e2-88fa-789a4eed41ec
+    - ae41118a-ad6f-3cca-bc48-1bd6c13d0078
+    - c64556ab-c5d6-31e8-bb6c-31e8a0c34671
+    - 1c91a64e-c1c1-384e-b125-c098798afc4d
+    - 65997e3c-5a56-32fa-b5bd-96a8a838d64a
+  '16':
+    id: d2049cd7-5ebe-4399-8215-ecb4789c9b9e
+    owner-uuid: 6d3fded5-b0df-3753-a344-4455fbbc5824
+    owner-name: Iphone8ProMax
+    name: 木叶村2
+    world: world
+    min-x: -950934
+    min-y: 62
+    min-z: 151949
+    max-x: -950881
+    max-y: 71
+    max-z: 151985
+    created-time: 1780929644628
+    trusted:
+    - 82b3c89a-b01e-3b2b-a164-114c688c88e2
+  '17':
+    id: 08278428-60d3-4bdb-9f8a-e7ed80db5c82
+    owner-uuid: 6d3fded5-b0df-3753-a344-4455fbbc5824
+    owner-name: Iphone8ProMax
+    name: 木叶牧场
+    world: world
+    min-x: -950977
+    min-y: 64
+    min-z: 151949
+    max-x: -950943
+    max-y: 94
+    max-z: 151993
+    created-time: 1780930217730
+    trusted:
+    - 82b3c89a-b01e-3b2b-a164-114c688c88e2
+  '18':
+    id: 319c3d8c-3631-4fe6-9ffc-86467ef8d118
+    owner-uuid: d7fddc98-5262-3336-8d3a-c79c89b1e02c
+    owner-name: Sonbrella
+    name: 基地
+    world: world
+    min-x: -592300
+    min-y: 64
+    min-z: -91519
+    max-x: -592113
+    max-y: 74
+    max-z: -91474
+    created-time: 1780920478439
+    trusted:
+    - de42928b-0110-381d-a9a7-008488124277
+    - bea7828e-d717-3b2e-ae56-220bdfb84a76
+    - f31a2564-9ef8-39e2-88fa-789a4eed41ec
+    - ae41118a-ad6f-3cca-bc48-1bd6c13d0078
+    - c64556ab-c5d6-31e8-bb6c-31e8a0c34671
+    - 1c91a64e-c1c1-384e-b125-c098798afc4d
+    - 65997e3c-5a56-32fa-b5bd-96a8a838d64a
+  '19':
+    id: d17ddef5-a2f4-43ea-9a63-af0b3964d0a7
+    owner-uuid: b7fff914-881c-302d-818c-ea1fe62d05e0
+    owner-name: Damnsquid
+    name: hyt
+    world: world
+    min-x: 396
+    min-y: 39
+    min-z: -199
+    max-x: 448
+    max-y: 73
+    max-z: -147
+    created-time: 1780980004527
+    trusted: []
+  '20':
+    id: a2a20ed4-8faf-4ceb-997c-28e5864a7ade
+    owner-uuid: de42928b-0110-381d-a9a7-008488124277
+    owner-name: chzym
+    name: 信标
+    world: world
+    min-x: 236
+    min-y: 62
+    min-z: -258
+    max-x: 246
+    max-y: 62
+    max-z: -248
+    created-time: 1780745938505
+    trusted:
+    - f2d7fd14-a145-3ebe-a52a-1c635bf2ba40
+  '21':
+    id: fe754764-1b8a-4fd2-9e13-fda48987d3c6
+    owner-uuid: 1c91a64e-c1c1-384e-b125-c098798afc4d
+    owner-name: lklkyc
+    name: '1'
+    world: world
+    min-x: -592298
+    min-y: 64
+    min-z: -91541
+    max-x: -592271
+    max-y: 67
+    max-z: -91521
+    created-time: 1780939074219
+    trusted: []

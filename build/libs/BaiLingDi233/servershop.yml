@@ -1,0 +1,573 @@
+items:
+  '0':
+    id: a3b87f25-2fc4-4c20-b237-1ada88d6f44b
+    item:
+      DataVersion: 4671
+      id: minecraft:snout_armor_trim_smithing_template
+      count: 1
+      schema_version: 1
+    buy-price: 10000.0
+    sell-price: 0.0
+    created-time: 1780759279175
+  '1':
+    id: 8806f67e-948e-4b38-8bdc-28a31ffdbf47
+    item:
+      DataVersion: 4671
+      id: minecraft:hopper
+      count: 1
+      schema_version: 1
+    buy-price: 64.0
+    sell-price: 0.0
+    created-time: 1780722860958
+  '2':
+    id: 0f2e3e7a-e878-4769-bab2-b53e21e9622e
+    item:
+      DataVersion: 4671
+      id: minecraft:copper_ingot
+      count: 1
+      schema_version: 1
+    buy-price: 0.0
+    sell-price: 5.0
+    created-time: 1780679171894
+  '3':
+    id: 7de6b2bf-fb46-4a4e-89fd-e5e34d124752
+    item:
+      DataVersion: 4671
+      id: minecraft:observer
+      count: 1
+      schema_version: 1
+    buy-price: 64.0
+    sell-price: 0.0
+    created-time: 1780722458589
+  '4':
+    id: 3dc0c8cd-a596-4014-8e96-11ac9a9340b1
+    item:
+      DataVersion: 4671
+      id: minecraft:smooth_stone
+      count: 1
+      schema_version: 1
+    buy-price: 1.0
+    sell-price: 0.0
+    created-time: 1780722407146
+  '5':
+    id: 5fa6058a-6576-4e42-ae95-9197917da4f0
+    item:
+      DataVersion: 4671
+      id: minecraft:comparator
+      count: 1
+      schema_version: 1
+    buy-price: 64.0
+    sell-price: 0.0
+    created-time: 1780723107355
+  '6':
+    id: 726501ac-baa4-4c08-819a-da8c65d467b0
+    item:
+      DataVersion: 4671
+      id: minecraft:nether_star
+      count: 1
+      schema_version: 1
+    buy-price: 1000.0
+    sell-price: 0.0
+    created-time: 1780724201856
+  '7':
+    id: 708b28f9-0184-4c06-9e3b-994d5f05211b
+    item:
+      DataVersion: 4671
+      id: minecraft:experience_bottle
+      count: 1
+      schema_version: 1
+    buy-price: 64.0
+    sell-price: 0.0
+    created-time: 1780758713315
+  '8':
+    id: ff200be0-8682-46ac-a2c0-36e2d6b8b96d
+    item:
+      DataVersion: 4671
+      id: minecraft:amethyst_shard
+      count: 1
+      schema_version: 1
+    buy-price: 0.0
+    sell-price: 20.0
+    created-time: 1780716970558
+  '9':
+    id: f6a33606-f7ed-4570-a91e-ef8318bc9200
+    item:
+      DataVersion: 4671
+      id: minecraft:flow_armor_trim_smithing_template
+      count: 1
+      schema_version: 1
+    buy-price: 10000.0
+    sell-price: 0.0
+    created-time: 1780759292474
+  '10':
+    id: 4818a8bd-cabd-41f9-8f63-349c5d7d4879
+    item:
+      DataVersion: 4671
+      id: minecraft:bolt_armor_trim_smithing_template
+      count: 1
+      schema_version: 1
+    buy-price: 10000.0
+    sell-price: 0.0
+    created-time: 1780759295925
+  '11':
+    id: bb02c363-e510-4a1f-b59a-a424cc53c31e
+    item:
+      DataVersion: 4671
+      id: minecraft:glass
+      count: 1
+      schema_version: 1
+    buy-price: 4.0
+    sell-price: 0.0
+    created-time: 1780722444358
+  '12':
+    id: 86a2604c-4478-4dce-8f22-9864fca0af9f
+    item:
+      DataVersion: 4671
+      id: minecraft:sentry_armor_trim_smithing_template
+      count: 1
+      schema_version: 1
+    buy-price: 10000.0
+    sell-price: 0.0
+    created-time: 1780759324603
+  '13':
+    id: 25a7705a-deff-40d0-a22f-fe7a115a767f
+    item:
+      DataVersion: 4671
+      id: minecraft:ward_armor_trim_smithing_template
+      count: 1
+      schema_version: 1
+    buy-price: 10000.0
+    sell-price: 0.0
+    created-time: 1780759266899
+  '14':
+    id: c9383863-ff30-4a30-a065-0512fc2d4ca5
+    item:
+      DataVersion: 4671
+      id: minecraft:iron_ingot
+      count: 1
+      schema_version: 1
+    buy-price: 10.0
+    sell-price: 0.0
+    created-time: 1780744322717
+  '15':
+    id: 4423e1a7-92fe-4440-b408-d6661b730202
+    item:
+      DataVersion: 4671
+      id: minecraft:shaper_armor_trim_smithing_template
+      count: 1
+      schema_version: 1
+    buy-price: 10000.0
+    sell-price: 0.0
+    created-time: 1780759310089
+  '16':
+    id: 91af8a41-cf64-402f-a0e5-a7c35508c2ad
+    item:
+      DataVersion: 4671
+      id: minecraft:ender_pearl
+      count: 1
+      schema_version: 1
+    buy-price: 0.0
+    sell-price: 3.0
+    created-time: 1780679187045
+  '17':
+    id: 87ccb184-2a8f-4a64-bb75-8091a302ac62
+    item:
+      DataVersion: 4671
+      id: minecraft:polished_andesite
+      count: 1
+      schema_version: 1
+    buy-price: 1.0
+    sell-price: 0.0
+    created-time: 1780726009326
+  '18':
+    id: 226b9cbb-6eae-48c2-9a7b-e8c9cada677c
+    item:
+      DataVersion: 4671
+      id: minecraft:rib_armor_trim_smithing_template
+      count: 1
+      schema_version: 1
+    buy-price: 10000.0
+    sell-price: 0.0
+    created-time: 1780759283343
+  '19':
+    id: 832982af-dc6e-4859-9081-14df23c8a38b
+    item:
+      DataVersion: 4671
+      id: minecraft:redstone_torch
+      count: 1
+      schema_version: 1
+    buy-price: 10.0
+    sell-price: 0.0
+    created-time: 1780724925669
+  '20':
+    id: 55d9ba8a-d6ff-4e08-bd00-e63061389d81
+    item:
+      DataVersion: 4671
+      id: minecraft:tide_armor_trim_smithing_template
+      count: 1
+      schema_version: 1
+    buy-price: 10000.0
+    sell-price: 0.0
+    created-time: 1780759274496
+  '21':
+    id: 77ee442f-e7f2-41b7-862e-09cf78ab19fe
+    item:
+      DataVersion: 4671
+      id: minecraft:diamond
+      count: 1
+      schema_version: 1
+    buy-price: 0.0
+    sell-price: 64.0
+    created-time: 1780679145680
+  '22':
+    id: d26fdc0b-c504-4c93-bbb1-a3f631e8f0ec
+    item:
+      DataVersion: 4671
+      id: minecraft:chest
+      count: 1
+      schema_version: 1
+    buy-price: 10.0
+    sell-price: 0.0
+    created-time: 1780723682828
+  '23':
+    id: 04bfa2c7-8300-4579-85ad-83725529ae41
+    item:
+      DataVersion: 4671
+      id: minecraft:wind_charge
+      count: 1
+      schema_version: 1
+    buy-price: 10.0
+    sell-price: 0.0
+    created-time: 1780723785594
+  '24':
+    id: 4424fac2-dc31-4230-9e9b-b32403450ea5
+    item:
+      DataVersion: 4671
+      id: minecraft:spire_armor_trim_smithing_template
+      count: 1
+      schema_version: 1
+    buy-price: 10000.0
+    sell-price: 0.0
+    created-time: 1780759289922
+  '25':
+    id: b00dd1cc-36a9-4a9e-be3f-a19366d96cbf
+    item:
+      DataVersion: 4671
+      id: minecraft:elytra
+      count: 1
+      schema_version: 1
+    buy-price: 10000.0
+    sell-price: 1000.0
+    created-time: 1780679271773
+  '26':
+    id: 0524d4b1-05f5-4504-93bd-72f198cdf35a
+    item:
+      DataVersion: 4671
+      id: minecraft:quartz_block
+      count: 1
+      schema_version: 1
+    buy-price: 10.0
+    sell-price: 0.0
+    created-time: 1780831439513
+  '27':
+    id: 4161eaba-9625-44eb-9f69-784c5358aa28
+    item:
+      DataVersion: 4671
+      id: minecraft:heart_of_the_sea
+      count: 1
+      schema_version: 1
+    buy-price: 0.0
+    sell-price: 500.0
+    created-time: 1780679182332
+  '28':
+    id: 98f38dd9-79df-4a72-83fa-c2c8c36b9c16
+    item:
+      DataVersion: 4671
+      id: minecraft:baked_potato
+      count: 1
+      schema_version: 1
+    buy-price: 0.1
+    sell-price: 0.0
+    created-time: 1780748584508
+  '29':
+    id: 0908fe79-8592-438b-a9df-9779fefbab7f
+    item:
+      DataVersion: 4671
+      id: minecraft:eye_armor_trim_smithing_template
+      count: 1
+      schema_version: 1
+    buy-price: 10000.0
+    sell-price: 0.0
+    created-time: 1780759286454
+  '30':
+    id: c8a31a78-e6e2-47cc-bc57-1040ff0494ad
+    item:
+      DataVersion: 4671
+      id: minecraft:ghast_tear
+      count: 1
+      schema_version: 1
+    buy-price: 0.0
+    sell-price: 30.0
+    created-time: 1780717616196
+  '31':
+    id: 253a8746-6a91-45ea-afba-fadcae0be321
+    item:
+      DataVersion: 4671
+      id: minecraft:iron_block
+      count: 1
+      schema_version: 1
+    buy-price: 90.0
+    sell-price: 0.0
+    created-time: 1780744311866
+  '32':
+    id: 33c95649-2a35-47d2-b949-803a21a4f6fc
+    item:
+      DataVersion: 4671
+      id: minecraft:netherite_upgrade_smithing_template
+      count: 1
+      schema_version: 1
+    buy-price: 1000.0
+    sell-price: 100.0
+    created-time: 1780680010464
+  '33':
+    id: cb0bf9c3-08fe-4d3f-a371-ff1c3d6220cb
+    item:
+      DataVersion: 4671
+      id: minecraft:repeater
+      count: 1
+      schema_version: 1
+    buy-price: 64.0
+    sell-price: 0.0
+    created-time: 1780723112502
+  '34':
+    id: 272694e4-65bb-47f6-a6e1-536cccaa0e7b
+    item:
+      DataVersion: 4671
+      id: minecraft:golden_carrot
+      count: 1
+      schema_version: 1
+    buy-price: 64.0
+    sell-price: 0.0
+    created-time: 1780722759294
+  '35':
+    id: 29a26b23-5c4d-4436-83d8-5e2eeb524d0a
+    item:
+      DataVersion: 4671
+      id: minecraft:silence_armor_trim_smithing_template
+      count: 1
+      schema_version: 1
+    buy-price: 10000.0
+    sell-price: 0.0
+    created-time: 1780759269973
+  '36':
+    id: 09e90fb2-d453-41d4-982e-496a7f0003cd
+    item:
+      DataVersion: 4671
+      id: minecraft:budding_amethyst
+      count: 1
+      schema_version: 1
+    buy-price: 100000.0
+    sell-price: 0.0
+    created-time: 1780749387158
+  '37':
+    id: 129ff2a2-4ad2-44cd-bb69-22de9f202e62
+    item:
+      DataVersion: 4671
+      id: minecraft:reinforced_deepslate
+      count: 1
+      schema_version: 1
+    buy-price: 9.99999999E8
+    sell-price: 0.0
+    created-time: 1780749540756
+  '38':
+    id: 8978b7fa-e55b-4952-975a-4aef6f4384a5
+    item:
+      DataVersion: 4671
+      id: minecraft:raiser_armor_trim_smithing_template
+      count: 1
+      schema_version: 1
+    buy-price: 10000.0
+    sell-price: 0.0
+    created-time: 1780759312087
+  '39':
+    id: 8b04f051-9904-4730-8b27-4c0c9aa6cfb7
+    item:
+      DataVersion: 4671
+      id: minecraft:emerald
+      count: 1
+      schema_version: 1
+    buy-price: 0.0
+    sell-price: 64.0
+    created-time: 1780679139620
+  '40':
+    id: a665f4a2-131f-4936-957e-10b4c6e8b097
+    item:
+      DataVersion: 4671
+      id: minecraft:vex_armor_trim_smithing_template
+      count: 1
+      schema_version: 1
+    buy-price: 10000.0
+    sell-price: 0.0
+    created-time: 1780759322424
+  '41':
+    id: 4d212208-8c5f-439e-b066-70a4a44ebdb9
+    item:
+      DataVersion: 4671
+      id: minecraft:gold_ingot
+      count: 1
+      schema_version: 1
+    buy-price: 0.0
+    sell-price: 32.0
+    created-time: 1780679159011
+  '42':
+    id: 5a2e1e5d-429c-4e85-88f6-b1c33dba20b8
+    item:
+      DataVersion: 4671
+      id: minecraft:slime_ball
+      count: 1
+      schema_version: 1
+    buy-price: 10.0
+    sell-price: 0.0
+    created-time: 1780741296110
+  '43':
+    id: 2aa83e18-7f3d-4138-9800-14e891a23c1f
+    item:
+      DataVersion: 4671
+      id: minecraft:crafter
+      count: 1
+      schema_version: 1
+    buy-price: 500.0
+    sell-price: 0.0
+    created-time: 1780722974600
+  '44':
+    id: b68a76c2-b1ec-4c51-adcd-57220db26fc9
+    item:
+      DataVersion: 4671
+      id: minecraft:lapis_lazuli
+      count: 1
+      schema_version: 1
+    buy-price: 0.0
+    sell-price: 10.0
+    created-time: 1780679152433
+  '45':
+    id: d5dcd20e-ff2b-4f06-aa83-f7f79bfb3495
+    item:
+      DataVersion: 4671
+      id: minecraft:dune_armor_trim_smithing_template
+      count: 1
+      schema_version: 1
+    buy-price: 10000.0
+    sell-price: 0.0
+    created-time: 1780759316596
+  '46':
+    id: e0a73570-33b8-4668-96a3-0f96e9c73e1d
+    item:
+      DataVersion: 4671
+      id: minecraft:totem_of_undying
+      count: 1
+      schema_version: 1
+    buy-price: 0.0
+    sell-price: 100.0
+    created-time: 1780679287106
+  '47':
+    id: 61344ac0-69be-4601-a361-2999e7627cb8
+    item:
+      DataVersion: 4671
+      id: minecraft:wild_armor_trim_smithing_template
+      count: 1
+      schema_version: 1
+    buy-price: 10000.0
+    sell-price: 0.0
+    created-time: 1780759320525
+  '48':
+    id: 4399173c-34a1-4778-88d8-82024741ea8d
+    item:
+      DataVersion: 4671
+      id: minecraft:cooked_beef
+      count: 1
+      components:
+        minecraft:custom_name: '"上海和平饭店-牛排"'
+      schema_version: 1
+    buy-price: 20000.0
+    sell-price: 1.0
+    created-time: 1780716685664
+  '49':
+    id: 7ca36772-2f46-490a-b327-c68304417014
+    item:
+      DataVersion: 4671
+      id: minecraft:netherite_ingot
+      count: 1
+      schema_version: 1
+    buy-price: 0.0
+    sell-price: 320.0
+    created-time: 1780679118009
+  '50':
+    id: ae3fdaa6-aeb0-40d0-855d-af41d1039013
+    item:
+      DataVersion: 4671
+      id: minecraft:wayfinder_armor_trim_smithing_template
+      count: 1
+      schema_version: 1
+    buy-price: 10000.0
+    sell-price: 0.0
+    created-time: 1780759314780
+  '51':
+    id: b44f682e-29f3-44e7-8d2c-cb5e4baa2e5b
+    item:
+      DataVersion: 4671
+      id: minecraft:heavy_core
+      count: 1
+      schema_version: 1
+    buy-price: 0.0
+    sell-price: 10000.0
+    created-time: 1780723752454
+  '52':
+    id: 49adf429-6901-4960-b947-ac3b00034a6c
+    item:
+      DataVersion: 4671
+      id: minecraft:coast_armor_trim_smithing_template
+      count: 1
+      schema_version: 1
+    buy-price: 10000.0
+    sell-price: 0.0
+    created-time: 1780759318623
+  '53':
+    id: 8d68ea19-1141-45e8-b369-f733b8e3ba9b
+    item:
+      DataVersion: 4671
+      id: minecraft:shulker_shell
+      count: 1
+      schema_version: 1
+    buy-price: 0.0
+    sell-price: 10.0
+    created-time: 1780679324324
+  '54':
+    id: 3e8a9000-26f7-497c-9203-4f64bcf266ea
+    item:
+      DataVersion: 4671
+      id: minecraft:host_armor_trim_smithing_template
+      count: 1
+      schema_version: 1
+    buy-price: 10000.0
+    sell-price: 0.0
+    created-time: 1780759307142
+  '55':
+    id: 21915074-03c5-4a67-b8b9-78a576100a35
+    item:
+      DataVersion: 4671
+      id: minecraft:nether_wart
+      count: 1
+      schema_version: 1
+    buy-price: 1.0
+    sell-price: 0.0
+    created-time: 1780759664483
+  '56':
+    id: ba9162b3-8302-40d3-ba83-727e4bc05731
+    item:
+      DataVersion: 4671
+      id: minecraft:dropper
+      count: 1
+      schema_version: 1
+    buy-price: 10.0
+    sell-price: 0.0
+    created-time: 1780726155498
