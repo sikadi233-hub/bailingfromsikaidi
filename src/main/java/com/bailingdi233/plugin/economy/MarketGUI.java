@@ -67,12 +67,14 @@ public class MarketGUI implements Listener {
         lore.add(Component.text("§7卖家: " + marketItem.getSellerName()));
 
         // 自己的物品提示可以下架
-        if (viewer.getUniqueId().equals(marketItem.getSellerUUID()) || viewer.hasPermission("bailingdi.admin")) {
+        if (viewer.getUniqueId().equals(marketItem.getSellerUUID())
+                || viewer.hasPermission("bailingdi.admin")) {
             lore.add(Component.text(""));
             if (viewer.getUniqueId().equals(marketItem.getSellerUUID())) {
                 lore.add(Component.text("§c◇ 中键 §7= 下架 §c(押金不退还)"));
             }
-            if (viewer.hasPermission("bailingdi.admin") && !viewer.getUniqueId().equals(marketItem.getSellerUUID())) {
+            if (viewer.hasPermission("bailingdi.admin")
+                    && !viewer.getUniqueId().equals(marketItem.getSellerUUID())) {
                 lore.add(Component.text("§d◇ 中键 §7= OP下架 §d(退还押金)"));
             }
         } else {
@@ -98,11 +100,10 @@ public class MarketGUI implements Listener {
         ItemMeta meta = btn.getItemMeta();
         meta.displayName(Component.text("§e📋 市场信息").decoration(TextDecoration.ITALIC, false));
 
-        // ★ lore 里不能放点击事件（ItemStack lore 不支持交互）
-        // 所以改用聊天栏提示
         meta.lore(List.of(
                 Component.text("§7商品总数: §f" + total + " 件"),
-                Component.text("§7你的余额: §f" + economyManager.formatBalance(economyManager.getBalance(player))),
+                Component.text("§7你的余额: §f"
+                        + economyManager.formatBalance(economyManager.getBalance(player))),
                 Component.text(""),
                 Component.text("§7Shift+右键自己物品 → 下架"),
                 Component.text("§7右键金币 → 聊天栏输价格")
@@ -111,17 +112,16 @@ public class MarketGUI implements Listener {
         return btn;
     }
 
-
     @EventHandler
     public void onInventoryClick(InventoryClickEvent event) {
         if (!(event.getView().title().toString().contains("BaiLingDi233 市场"))) return;
         if (!(event.getWhoClicked() instanceof Player player)) return;
 
-        // ★ 完全禁止所有快捷操作
+        // 完全禁止所有快捷操作
         switch (event.getAction()) {
-            case MOVE_TO_OTHER_INVENTORY:    // Shift+点击
-            case COLLECT_TO_CURSOR:          // 双击收集
-            case HOTBAR_SWAP:                // 数字键
+            case MOVE_TO_OTHER_INVENTORY:
+            case COLLECT_TO_CURSOR:
+            case HOTBAR_SWAP:
             case UNKNOWN:
                 event.setCancelled(true);
                 return;
@@ -134,6 +134,7 @@ public class MarketGUI implements Listener {
             event.setCancelled(false);
             return;
         }
+
         // 顶栏：完全禁止拖走任何物品
         event.setCancelled(true);
         int slot = rawSlot;
@@ -144,17 +145,19 @@ public class MarketGUI implements Listener {
         if (slot == 45) { openPage(player, page - 1); return; }
         if (slot == 53) { openPage(player, page + 1); return; }
         if (slot == 46) { player.closeInventory(); return; }
+
         // 信息按钮
         if (slot == 49) {
-            player.sendMessage("§e💰 余额: " + economyManager.formatBalance(economyManager.getBalance(player)));
+            player.sendMessage("§e💰 余额: "
+                    + economyManager.formatBalance(economyManager.getBalance(player)));
             player.sendMessage(
                     Component.text("§7上架物品: ")
                             .append(Component.text("/bld trade")
-                                    .clickEvent(net.kyori.adventure.text.event.ClickEvent.suggestCommand("/bld trade")))
+                                    .clickEvent(net.kyori.adventure.text.event.ClickEvent
+                                            .suggestCommand("/bld trade")))
             );
             return;
         }
-
 
         // 商品区
         if (slot >= 0 && slot < ITEMS_PER_PAGE) {
@@ -172,8 +175,10 @@ public class MarketGUI implements Listener {
                     economyManager.removeItem(item.getId());
                     player.getInventory().addItem(item.getItem()).forEach((k, v) ->
                             player.getWorld().dropItem(player.getLocation(), v));
-                    player.sendMessage("§e📦 已下架 §f" + getItemName(item.getItem()) + " §e(押金 §c不退还§e)");
-                    player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 1f, 0.8f);
+                    player.sendMessage("§e📦 已下架 §f" + getItemName(item.getItem())
+                            + " §e(押金 §c不退还§e)");
+                    player.playSound(player.getLocation(),
+                            Sound.BLOCK_NOTE_BLOCK_PLING, 1f, 0.8f);
                     openPage(player, page);
                     return;
                 }
@@ -187,36 +192,42 @@ public class MarketGUI implements Listener {
                         seller.getInventory().addItem(item.getItem()).forEach((k, v) ->
                                 seller.getWorld().dropItem(seller.getLocation(), v));
                         economyManager.addBalance(seller, item.getDeposit());
-                        seller.sendMessage("§d🛡 管理员下架了你的 §f" + getItemName(item.getItem())
-                                + " §d，押金 §a" + economyManager.formatBalance(item.getDeposit()) + " §d已退还");
+                        seller.sendMessage("§d🛡 管理员下架了你的 §f"
+                                + getItemName(item.getItem())
+                                + " §d，押金 §a"
+                                + economyManager.formatBalance(item.getDeposit())
+                                + " §d已退还");
                     } else {
-                        economyManager.addBalance(
-                                Bukkit.getOfflinePlayer(item.getSellerUUID()).getPlayer(), item.getDeposit());
+                        // ★ 修复：离线卖家，用 UUID 退还押金 ★
+                        economyManager.addBalanceByUUID(
+                                item.getSellerUUID(),
+                                item.getDeposit());
                     }
                     player.sendMessage("§d🛡 已下架 §f" + getItemName(item.getItem())
                             + " §d(卖家: " + item.getSellerName() + "，押金已退还)");
-                    player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 1f, 1.2f);
+                    player.playSound(player.getLocation(),
+                            Sound.ENTITY_PLAYER_LEVELUP, 1f, 1.2f);
                     openPage(player, page);
                     return;
                 }
-
-                // 既不是主人也不是OP → 普通点击处理（走下面购买逻辑或忽略）
             }
 
             // ===== 自己不能买自己的 =====
             if (item.getSellerUUID().equals(player.getUniqueId())) {
                 player.sendMessage("§e提示: Shift+右键可下架 (押金不退还)");
-                player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 1f, 0.5f);
+                player.playSound(player.getLocation(),
+                        Sound.BLOCK_NOTE_BLOCK_BASS, 1f, 0.5f);
                 return;
             }
-
 
             // ===== 普通购买 =====
             double balance = economyManager.getBalance(player);
             if (balance < item.getPrice()) {
-                player.sendMessage("§c❌ 余额不足! 需要 " + economyManager.formatBalance(item.getPrice())
+                player.sendMessage("§c❌ 余额不足! 需要 "
+                        + economyManager.formatBalance(item.getPrice())
                         + "，你有 " + economyManager.formatBalance(balance));
-                player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 1f, 0.5f);
+                player.playSound(player.getLocation(),
+                        Sound.BLOCK_NOTE_BLOCK_BASS, 1f, 0.5f);
                 return;
             }
 
@@ -229,10 +240,13 @@ public class MarketGUI implements Listener {
                 seller.sendMessage("§a💰 " + player.getName() + " 购买了你的 §f"
                         + getItemName(item.getItem()) + "§a! 获得 §6"
                         + economyManager.formatBalance(item.getPrice())
-                        + " §a(押金 §e" + economyManager.formatBalance(item.getDeposit()) + " §a已退还)");
+                        + " §a(押金 §e"
+                        + economyManager.formatBalance(item.getDeposit())
+                        + " §a已退还)");
             } else {
-                economyManager.addBalance(
-                        Bukkit.getOfflinePlayer(item.getSellerUUID()).getPlayer(),
+                // ★ 修复：离线卖家，用 UUID 发放货款+退还押金 ★
+                economyManager.addBalanceByUUID(
+                        item.getSellerUUID(),
                         item.getPrice() + item.getDeposit());
             }
 
@@ -240,8 +254,10 @@ public class MarketGUI implements Listener {
                     player.getWorld().dropItem(player.getLocation(), v));
             economyManager.removeItem(item.getId());
 
-            player.sendMessage("§a✅ 成功购买! 花费 " + economyManager.formatBalance(item.getPrice()));
-            player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 1f, 1.5f);
+            player.sendMessage("§a✅ 成功购买! 花费 "
+                    + economyManager.formatBalance(item.getPrice()));
+            player.playSound(player.getLocation(),
+                    Sound.ENTITY_PLAYER_LEVELUP, 1f, 1.5f);
             openPage(player, page);
         }
     }

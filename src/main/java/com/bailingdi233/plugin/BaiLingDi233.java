@@ -14,6 +14,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.AsyncPlayerChatEvent;
 import org.bukkit.plugin.java.JavaPlugin;
+import java.util.UUID;
 
 public class BaiLingDi233 extends JavaPlugin {
 
@@ -156,6 +157,41 @@ public class BaiLingDi233 extends JavaPlugin {
         }
         if (changed) { saveConfig(); getLogger().info("检测到新配置项，已自动补充到 config.yml"); }
     }
+    // ==================== ★ SikadiBattle 联动 ====================
+
+    public boolean isInSikadiBattle(UUID uuid) {
+        org.bukkit.plugin.Plugin sb = getServer().getPluginManager().getPlugin("SikadiBattle");
+        if (sb == null || !sb.isEnabled()) return false;
+        try {
+            java.lang.reflect.Method getInstance = sb.getClass().getMethod("getInstance");
+            Object inst = getInstance.invoke(null);
+            java.lang.reflect.Method getBM = inst.getClass().getMethod("getBattleManager");
+            Object bm = getBM.invoke(inst);
+            java.lang.reflect.Method isInBattle = bm.getClass().getMethod("isInBattle", UUID.class);
+            return (boolean) isInBattle.invoke(bm, uuid);
+        } catch (Exception e) { return false; }
+    }
+
+    public boolean isInSikadiBattleArena(org.bukkit.Location loc) {
+        org.bukkit.plugin.Plugin sb = getServer().getPluginManager().getPlugin("SikadiBattle");
+        if (sb == null || !sb.isEnabled()) return false;
+        try {
+            java.lang.reflect.Method getInstance = sb.getClass().getMethod("getInstance");
+            Object inst = getInstance.invoke(null);
+            java.lang.reflect.Method getAM = inst.getClass().getMethod("getArenaManager");
+            Object am = getAM.invoke(inst);
+            java.lang.reflect.Method getAll = am.getClass().getMethod("getAllArenas");
+            @SuppressWarnings("unchecked")
+            java.util.Collection<?> arenas = (java.util.Collection<?>) getAll.invoke(am);
+            for (Object arena : arenas) {
+                java.lang.reflect.Method isInside = arena.getClass().getMethod("isInside",
+                        org.bukkit.Location.class);
+                if ((boolean) isInside.invoke(arena, loc)) return true;
+            }
+        } catch (Exception e) { return false; }
+        return false;
+    }
+
 
     public static BaiLingDi233 getInstance() { return instance; }
     public EconomyManager getEconomyManager() { return economyManager; }

@@ -109,12 +109,16 @@ public class ClaimManager {
         }
 
         long volume = (long) (maxX - minX + 1) * (maxY - minY + 1) * (maxZ - minZ + 1);
+        // ★ 禁止在 SikadiBattle 战斗场地内创建领地
+        if (plugin.isInSikadiBattleArena(worldLoc)) {
+            owner.sendMessage("§c❌ 战斗场地内不可创建领地！");
+            return null;
+        }
         if (volume > maxClaimVolume && !owner.hasPermission("bailingdi.admin")) {
             owner.sendMessage("§c❌ 领地体积过大! 最大允许: " + String.format("%,d", maxClaimVolume)
                     + " 方块, 当前: " + String.format("%,d", volume) + " 方块");
             return null;
         }
-
         String worldName = worldLoc.getWorld().getName();
         List<ClaimData> worldClaims = claimsByWorld.getOrDefault(worldName, new ArrayList<>());
         for (ClaimData existing : worldClaims) {

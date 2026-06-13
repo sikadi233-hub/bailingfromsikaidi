@@ -10,16 +10,22 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.scoreboard.Scoreboard;
+import org.bukkit.scoreboard.Team;
 
 public class TitleListener implements Listener {
 
     private final BaiLingDi233 plugin;
     private final TitleManager manager;
     private int tick = 0;
+    // ★ 专用计分板，避免和其他插件冲突
+    private Scoreboard titleScoreboard;
 
     public TitleListener(BaiLingDi233 plugin, TitleManager manager) {
         this.plugin = plugin;
         this.manager = manager;
+        // ★ 创建专用计分板
+        this.titleScoreboard = Bukkit.getScoreboardManager().getNewScoreboard();
         Bukkit.getScheduler().runTaskTimerAsynchronously(plugin, this::update, 20L, 20L);
     }
 
@@ -28,12 +34,51 @@ public class TitleListener implements Listener {
         Bukkit.getScheduler().runTask(plugin, () -> {
             for (Player player : Bukkit.getOnlinePlayers()) {
                 String title = manager.getActiveTitle(player);
-                if (title == null) {
-                    player.playerListName(Component.text(player.getName()));
-                    continue;
+                String playerName = player.getName();
+
+                // ★ 把玩家当前的计分板切到我们的专用计分板
+                if (player.getScoreboard() != titleScoreboard) {
+                    player.setScoreboard(titleScoreboard);
                 }
-                Component display = render(player, title);
-                player.playerListName(display.append(Component.text(" §f" + player.getName())));
+
+                // ===== 1. 头顶名字：Team prefix，直接用 Adventure Component =====
+                String teamName = "bld_" + playerName;
+                if (teamName.length() > 16) teamName = teamName.substring(0, 16);
+                Team team = titleScoreboard.getTeam(teamName);
+                if (team == null) {
+                    team = titleScoreboard.registerNewTeam(teamName);
+                    // ★ 关键：确保名字标签可见
+                    team.setOption(Team.Option.NAME_TAG_VISIBILITY, Team.OptionStatus.ALWAYS);
+                }
+                if (!team.hasEntry(playerName)) {
+                    team.addEntry(playerName);
+                }
+
+                if (title != null) {
+                    // ★ 直接传 Adventure Component，不经过 legacy 转换
+                    Component rendered = render(player, title);
+                    team.prefix(rendered.append(Component.text(" §f")));
+                } else {
+                    team.prefix(Component.empty());
+                }
+
+                // ===== 2. TAB 列表 =====
+                if (title != null) {
+                    Component display = render(player, title);
+                    player.playerListName(
+                            display.append(Component.text(" §f" + playerName)));
+                } else {
+                    player.playerListName(Component.text(playerName));
+                }
+
+                // ===== 3. 聊天 displayName =====
+                if (title != null) {
+                    Component display = render(player, title);
+                    player.displayName(
+                            display.append(Component.text(" §f" + playerName)));
+                } else {
+                    player.displayName(Component.text(playerName));
+                }
             }
         });
     }
@@ -60,24 +105,74 @@ public class TitleListener implements Listener {
         String title = manager.getActiveTitle(player);
         if (title == null) return;
         Component display = render(player, title);
+        // ★ 用原始名字，避免双倍称号
         event.renderer((s, name, msg, v) ->
-                display.append(Component.text(" ")).append(name)
-                        .append(Component.text(" §7» §f")).append(msg));
+                display
+                        .append(Component.text(" §f" + player.getName()))
+                        .append(Component.text(" §7» §f"))
+                        .append(msg));
     }
 
-    @EventHandler public void onJoin(PlayerJoinEvent e) { refreshDisplay(e.getPlayer()); }
-    @EventHandler public void onQuit(PlayerQuitEvent e) {}
+    @EventHandler
+    public void onJoin(PlayerJoinEvent e) {
+        // ★ 加入时切换到专用计分板
+        e.getPlayer().setScoreboard(titleScoreboard);
+        refreshDisplay(e.getPlayer());
+    }
 
-    public void refreshDisplay(Player player) {
-        String title = manager.getActiveTitle(player);
-        if (title != null) {
-            player.playerListName(render(player, title).append(Component.text(" §f" + player.getName())));
-        } else {
-            player.playerListName(Component.text("§f" + player.getName()));
+    @EventHandler
+    public void onQuit(PlayerQuitEvent e) {
+        Player player = e.getPlayer();
+        player.displayName(Component.text(player.getName()));
+        // 清理 Team
+        String teamName = "bld_" + player.getName();
+        if (teamName.length() > 16) teamName = teamName.substring(0, 16);
+        Team team = titleScoreboard.getTeam(teamName);
+        if (team != null) {
+            team.removeEntry(player.getName());
+            if (team.getEntries().isEmpty()) {
+                team.unregister();
+            }
         }
     }
 
-    // ==================== 特效实现 ====================
+    public void refreshDisplay(Player player) {
+        String title = manager.getActiveTitle(player);
+        String playerName = player.getName();
+
+        // 确保用专用计分板
+        if (player.getScoreboard() != titleScoreboard) {
+            player.setScoreboard(titleScoreboard);
+        }
+
+        // 头顶 Team
+        String teamName = "bld_" + playerName;
+        if (teamName.length() > 16) teamName = teamName.substring(0, 16);
+        Team team = titleScoreboard.getTeam(teamName);
+        if (team == null) {
+            team = titleScoreboard.registerNewTeam(teamName);
+            team.setOption(Team.Option.NAME_TAG_VISIBILITY, Team.OptionStatus.ALWAYS);
+        }
+        if (!team.hasEntry(playerName)) {
+            team.addEntry(playerName);
+        }
+
+        if (title != null) {
+            Component rendered = render(player, title);
+            team.prefix(rendered.append(Component.text(" §f")));
+        } else {
+            team.prefix(Component.empty());
+        }
+
+        // TAB + 聊天
+        Component nameComp = (title != null)
+                ? render(player, title).append(Component.text(" §f" + playerName))
+                : Component.text("§f" + playerName);
+        player.playerListName(nameComp);
+        player.displayName(nameComp);
+    }
+
+    // ==================== 特效实现（不变） ====================
 
     TextColor[] RAINBOW = {
             color(255,0,0), color(255,127,0), color(255,255,0),
@@ -103,7 +198,8 @@ public class TitleListener implements Listener {
     }
 
     private Component fire(String text) {
-        TextColor[] FIRE = { color(255,0,0), color(255,100,0), color(255,200,0), color(255,255,0), color(255,150,0) };
+        TextColor[] FIRE = { color(255,0,0), color(255,100,0),
+                color(255,200,0), color(255,255,0), color(255,150,0) };
         java.util.Random rnd = new java.util.Random(tick * 31L);
         return colored(text, i -> FIRE[rnd.nextInt(FIRE.length)]);
     }
@@ -129,7 +225,7 @@ public class TitleListener implements Listener {
     }
 
     private Component breathe(String text) {
-        double phase = (Math.sin(tick * 0.3) + 1) / 2; // 0~1
+        double phase = (Math.sin(tick * 0.3) + 1) / 2;
         int v = 128 + (int)(127 * phase);
         return colored(text, i -> TextColor.color(v, v, 255));
     }
@@ -180,5 +276,7 @@ public class TitleListener implements Listener {
         return result;
     }
 
-    private static TextColor color(int r, int g, int b) { return TextColor.color(r, g, b); }
+    private static TextColor color(int r, int g, int b) {
+        return TextColor.color(r, g, b);
+    }
 }

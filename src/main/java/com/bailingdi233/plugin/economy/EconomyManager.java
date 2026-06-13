@@ -17,15 +17,15 @@ import java.util.concurrent.ConcurrentHashMap;
 public class EconomyManager {
 
     private final BaiLingDi233 plugin;
-    private final Map<UUID, Double> balances;          // 玩家余额
+    private final Map<UUID, Double> balances;           // 玩家余额
     private final Map<UUID, List<MarketItem>> marketItems; // 玩家上架商品
-    private final List<MarketItem> allMarketItems;      // 所有市场商品
+    private final List<MarketItem> allMarketItems;        // 所有市场商品
 
     private File dataFile;
     private FileConfiguration dataConfig;
 
     // 货币符号
-    private final String currencySymbol = "⛃";
+    private final String currencySymbol = "\u26c3";  // ⛃
 
     public EconomyManager(BaiLingDi233 plugin) {
         this.plugin = plugin;
@@ -63,8 +63,7 @@ public class EconomyManager {
         if (dataConfig.contains("market")) {
             for (String key : dataConfig.getConfigurationSection("market").getKeys(false)) {
                 MarketItem item = MarketItem.deserialize(
-                        dataConfig.getConfigurationSection("market." + key)
-                );
+                        dataConfig.getConfigurationSection("market." + key));
                 if (item != null) {
                     allMarketItems.add(item);
                     marketItems.computeIfAbsent(item.getSellerUUID(), k -> new ArrayList<>()).add(item);
@@ -72,7 +71,8 @@ public class EconomyManager {
             }
         }
 
-        plugin.getLogger().info("经济数据已加载: " + balances.size() + " 个账户, " + allMarketItems.size() + " 件商品");  // ← 就这行
+        plugin.getLogger().info("经济数据已加载: " + balances.size()
+                + " 个账户, " + allMarketItems.size() + " 件商品");
     }
 
     /**
@@ -82,7 +82,29 @@ public class EconomyManager {
         double percent = plugin.getConfig().getDouble("economy.listing-deposit-percent", 10.0);
         return Math.max(0.01, price * percent / 100.0);
     }
-    /** OP直接通过UUID设置余额（支持离线玩家） */
+
+    // ==================== ★ 新增：支持离线玩家的 UUID 方法 ★ ====================
+
+    /**
+     * 通过UUID获取余额（支持离线玩家）
+     */
+    public double getBalanceByUUID(UUID uuid) {
+        return balances.getOrDefault(uuid,
+                plugin.getConfig().getDouble("economy.starting-balance", 100.0));
+    }
+
+    /**
+     * 通过UUID增加余额（支持离线玩家）
+     */
+    public void addBalanceByUUID(UUID uuid, double amount) {
+        setBalanceByUUID(uuid, getBalanceByUUID(uuid) + amount);
+    }
+
+    // ==================== ★ 以上为新增代码 ★ ====================
+
+    /**
+     * OP直接通过UUID设置余额（支持离线玩家）
+     */
     public boolean setBalanceByUUID(UUID uuid, double amount) {
         if (amount < 0) amount = 0;
         balances.put(uuid, amount);
@@ -97,8 +119,6 @@ public class EconomyManager {
         balances.put(player.getUniqueId(), amount);
         return true;
     }
-
-
 
     /**
      * 保存所有经济数据
@@ -131,15 +151,16 @@ public class EconomyManager {
             plugin.getLogger().severe("无法保存经济数据: " + e.getMessage());
         }
     }
+
     public Map<UUID, Double> getAllBalances() {
         return new HashMap<>(balances);
     }
 
-
     // ============ 余额相关 ============
 
     public double getBalance(Player player) {
-        return balances.getOrDefault(player.getUniqueId(), plugin.getConfig().getDouble("economy.starting-balance", 100.0));
+        return balances.getOrDefault(player.getUniqueId(),
+                plugin.getConfig().getDouble("economy.starting-balance", 100.0));
     }
 
     public void setBalance(Player player, double amount) {
@@ -170,7 +191,8 @@ public class EconomyManager {
     /**
      * 上架商品
      */
-    public MarketItem listItem(Player seller, org.bukkit.inventory.ItemStack itemStack, double price, double deposit) {
+    public MarketItem listItem(Player seller, org.bukkit.inventory.ItemStack itemStack,
+                               double price, double deposit) {
         MarketItem marketItem = new MarketItem(
                 UUID.randomUUID(),
                 seller.getUniqueId(),
@@ -184,7 +206,6 @@ public class EconomyManager {
         marketItems.computeIfAbsent(seller.getUniqueId(), k -> new ArrayList<>()).add(marketItem);
         return marketItem;
     }
-
 
     /**
      * 下架/购买商品

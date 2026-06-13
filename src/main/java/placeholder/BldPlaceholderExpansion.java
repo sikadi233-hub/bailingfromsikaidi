@@ -3,6 +3,7 @@ package com.bailingdi233.plugin.placeholder;
 import com.bailingdi233.plugin.BaiLingDi233;
 import me.clip.placeholderapi.expansion.PlaceholderExpansion;
 import org.bukkit.OfflinePlayer;
+import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
 public class BldPlaceholderExpansion extends PlaceholderExpansion {
@@ -34,15 +35,32 @@ public class BldPlaceholderExpansion extends PlaceholderExpansion {
     }
 
     @Override
-    public String onRequest(OfflinePlayer player, @NotNull String params) {
-        if (player == null) return "0";
+    public String onRequest(OfflinePlayer offlinePlayer, @NotNull String params) {
+        if (offlinePlayer == null) return "";
+        Player player = offlinePlayer.getPlayer();
 
         return switch (params.toLowerCase()) {
+            // ===== 经济 =====
             case "balance", "money", "bal" ->
-                    String.format("%.2f", plugin.getEconomyManager().getBalance(player.getPlayer()));
+                    String.format("%.2f", plugin.getEconomyManager().getBalance(player));
             case "balance_raw", "money_raw", "bal_raw" ->
-                    String.valueOf(plugin.getEconomyManager().getBalance(player.getPlayer()));
-            case "currency" -> plugin.getEconomyManager().getCurrencySymbol();
+                    String.valueOf(plugin.getEconomyManager().getBalance(player));
+            case "currency" ->
+                    plugin.getEconomyManager().getCurrencySymbol();
+
+            // ===== ★ 称号（新增） =====
+            case "title" -> {
+                if (player == null) yield "";
+                String t = plugin.getTitleManager().getActiveTitle(player);
+                yield t != null ? t : "";
+            }
+            case "title_raw" -> {
+                if (player == null) yield "";
+                String t = plugin.getTitleManager().getActiveTitle(player);
+                // 去掉 § 颜色码，只留纯文字
+                yield t != null ? t.replaceAll("§[0-9a-fk-orx]", "") : "";
+            }
+
             default -> null;
         };
     }
