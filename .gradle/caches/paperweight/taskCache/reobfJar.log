@@ -1,2 +1,2 @@
 Command: C:\Users\YX-ASUS\.jdks\ms-21.0.11\bin\java.exe -Xmx1G -classpath C:\Users\YX-ASUS\.gradle\caches\modules-2\files-2.1\net.fabricmc\tiny-remapper\0.12.0\bfb93e1bfb66d47272ccd37ce894dcfc20ba0b6\tiny-remapper-0.12.0-fat.jar net.fabricmc.tinyremapper.Main C:\IDEA\xiangmu\BaiLingDi233\build\libs\BaiLingDi233-1.0.0.jar C:\IDEA\xiangmu\BaiLingDi233\build\libs\BaiLingDi233-1.0.0-reobf.jar C:\IDEA\xiangmu\BaiLingDi233\.gradle\caches\paperweight\taskCache\reobfMappings.tiny mojang spigot C:\IDEA\xiangmu\BaiLingDi233\.gradle\caches\paperweight\taskCache\mappedServerJar.jar --threads=1
-[INFO] Finished after 2057.18 ms.
+[INFO] Finished after 2170.42 ms.

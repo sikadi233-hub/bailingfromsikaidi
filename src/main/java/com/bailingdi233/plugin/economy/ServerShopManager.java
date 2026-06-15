@@ -89,4 +89,24 @@ public class ServerShopManager {
     public List<ServerShopItem> getAllItems() {
         return new ArrayList<>(itemList);
     }
+    /** 获取可购买的物品（按上架时间降序，最新在前） */
+    public List<ServerShopItem> getBuyableItems() {
+        List<ServerShopItem> result = new ArrayList<>();
+        for (ServerShopItem item : itemList) {
+            if (item.canBuy()) result.add(item);
+        }
+        result.sort((a, b) -> Long.compare(b.getCreatedTime(), a.getCreatedTime()));
+        return result;
+    }
+
+    /** 获取可回收的物品（按上架时间降序，最新在前） */
+    public List<ServerShopItem> getSellableItems() {
+        List<ServerShopItem> result = new ArrayList<>();
+        for (ServerShopItem item : itemList) {
+            if (item.canSell()) result.add(item);
+        }
+        result.sort((a, b) -> Long.compare(b.getCreatedTime(), a.getCreatedTime()));
+        return result;
+    }
+
 }

@@ -105,36 +105,45 @@ public class TradeGUI implements Listener {
     }
 
     // ============ 点击事件 ============
-
     @EventHandler
     public void onClick(InventoryClickEvent event) {
         String title = event.getView().title().toString();
         if (!title.contains("上架物品")) return;
         if (!(event.getWhoClicked() instanceof Player player)) return;
 
+        // ★ 完全禁止所有快捷操作
+        switch (event.getAction()) {
+            case MOVE_TO_OTHER_INVENTORY:
+            case COLLECT_TO_CURSOR:
+            case HOTBAR_SWAP:
+            case HOTBAR_MOVE_AND_READD:
+            case UNKNOWN:
+                event.setCancelled(true);
+                return;
+        }
+
         int rawSlot = event.getRawSlot();
         int topSize = event.getView().getTopInventory().getSize();
 
-        // ★ 玩家背包：允许拖拽，禁止 shift
+        // 玩家背包：允许拖拽
         if (rawSlot >= topSize) {
-            if (event.isShiftClick()) {
-                event.setCancelled(true);
-                return;
-            }
             event.setCancelled(false);
             return;
         }
 
-        // === 顶部 GUI 区域 ===
+        // 顶栏 GUI
         int slot = rawSlot;
         double price = pendingPrices.getOrDefault(player.getUniqueId(), 1.0);
 
-        // —— 价格按钮 (47,48,50,51) ——
-        if (slot == 47) { adjustPrice(player, event, price, -10); return; }
-        if (slot == 48) { adjustPrice(player, event, price, -1);  return; }
-        if (slot == 50) { adjustPrice(player, event, price, 1);   return; }
-        if (slot == 51) { adjustPrice(player, event, price, 10);  return; }
-
+        // 物品区：只允许放物品、不允许取走
+        if (isItemSlot(slot)) {
+            // 如果光标有物品（正在放入）→ 放行
+            // 如果点击顶栏物品且光标为空（正在取出）→ 也放行（允许拖回背包）
+            event.setCancelled(false);
+            return;
+        }
+        // 非物品区（按钮、边框等）：完全禁止
+        event.setCancelled(true);
         // —— 金币 (49)：左键取消 | 右键输入 ——
         if (slot == 49) {
             event.setCancelled(true);

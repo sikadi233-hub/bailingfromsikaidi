@@ -1,5 +1,6 @@
 package com.bailingdi233.plugin;
 
+import com.bailingdi233.plugin.title.Title;
 import com.bailingdi233.plugin.claim.ClaimData;
 import com.bailingdi233.plugin.claim.ClaimGUI;
 import com.bailingdi233.plugin.claim.ClaimManager;
@@ -19,6 +20,8 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import com.bailingdi233.plugin.bridge.HomeBridge;
+import com.bailingdi233.plugin.bridge.HomeBridge;
 
 import java.util.*;
 
@@ -33,12 +36,13 @@ public class BaiLingDiCommand implements CommandExecutor, TabCompleter {
     private final DimensionCommand dimensionCommand;
     private final ServerShopManager serverShopManager;
     private final ServerShopGUI serverShopGUI;
+    private final HomeBridge homeBridge;
 
     public BaiLingDiCommand(BaiLingDi233 plugin, EconomyManager economyManager,
                             MarketGUI marketGUI, TradeGUI tradeGUI,
                             ClaimManager claimManager, SelectionManager selectionManager,
                             DimensionCommand dimensionCommand,
-                            ServerShopManager serverShopManager, ServerShopGUI serverShopGUI) {
+                            ServerShopManager serverShopManager, ServerShopGUI serverShopGUI,HomeBridge homeBridge) {
         this.plugin = plugin;
         this.economyManager = economyManager;
         this.marketGUI = marketGUI;
@@ -48,6 +52,7 @@ public class BaiLingDiCommand implements CommandExecutor, TabCompleter {
         this.dimensionCommand = dimensionCommand;
         this.serverShopManager = serverShopManager;
         this.serverShopGUI = serverShopGUI;
+        this.homeBridge = homeBridge;
     }
 
     @Override
@@ -57,20 +62,21 @@ public class BaiLingDiCommand implements CommandExecutor, TabCompleter {
         String sub = args[0].toLowerCase();
 
         switch (sub) {
-            case "help"            -> sendHelp(sender);
-            case "market"  -> playerOnly(sender, marketGUI::open);
-            case "trade", "sell"   -> playerOnly(sender, tradeGUI::open);
-            case "balance","bal","money" -> showBalance(sender);
-            case "pay"             -> handlePay(sender, args);
-            case "claim"           -> handleClaim(sender, args);
-            case "dimension","dim" -> handleDimension(sender, args);
+            case "help" -> sendHelp(sender);
+            case "market"  -> { if (args.length == 1) showEconomyBranch(sender); else playerOnly(sender, marketGUI::open); }
+            case "trade", "sell"        -> { if (args.length == 1) showEconomyBranch(sender); else playerOnly(sender, tradeGUI::open); }
+            case "balance","bal","money"-> { if (args.length == 1) showEconomyBranch(sender); else showBalance(sender); }
+            case "pay"                  -> { if (args.length == 1) showEconomyBranch(sender); else handlePay(sender, args); }
+            case "claim"                -> { if (args.length == 1) showClaimBranch(sender); else handleClaim(sender, args); }
+            case "dimension","dim"      -> { if (args.length == 1) showDimensionBranch(sender); else handleDimension(sender, args); }
             case "tpworld"         -> handleTpWorld(sender, args);
             case "setbal"          -> handleSetBal(sender, args);
             case "reload"          -> adminOnly(sender, () -> { plugin.reloadConfig(); sender.sendMessage("§a✅ 已重载!"); });
             case "save"            -> adminOnly(sender, () -> { economyManager.saveAll(); claimManager.saveAll(); serverShopManager.saveAll(); sender.sendMessage("§a✅ 已保存!"); });
             case "shop"            -> handleShop(sender, args);
-            case "cd" -> {
-                if (sender instanceof Player player) new MainMenuGUI(plugin).open(player);
+            case "title" -> handleTitle(sender, args);
+            case "cd"     -> {
+                if (sender instanceof Player player) new MainMenuGUI(plugin, homeBridge).open(player);
                 else sender.sendMessage("§c只有玩家可用!");
             }
             case "baltop" -> {
@@ -80,11 +86,159 @@ public class BaiLingDiCommand implements CommandExecutor, TabCompleter {
                     handleBalTop(sender);
                 }
             }
+            case "clan" -> {
+                if (!(sender instanceof Player player)) { sender.sendMessage("§c只有玩家可用!"); return true; }
+                if (args.length >= 3 && args[1].equalsIgnoreCase("accept")) {
+                    try {
+                        UUID clanId = UUID.fromString(args[2]);
+                        plugin.getClanManager().acceptInvite(player, clanId);
+                    } catch (IllegalArgumentException e) {
+                        player.sendMessage("§c无效的邀请ID!");
+                    }
+                } else {
+                    player.sendMessage("§7用法: §f/bld clan accept <ID>");
+                }
+            }
+
+
+
             default -> sender.sendMessage("§c未知子命令! /bld help");
         }
         return true;
     }
+    private void showClaimBranch(CommandSender sender) {
+        sender.sendMessage(Component.text("§6═══════ §e🏠 领地指令 §6═══════"));
+        sender.sendMessage(clickCmd("  §7", "/bld claim gui", "§f打开领地管理面板"));
+        sender.sendMessage(clickCmd("  §7", "/bld claim wand", "§f获取选区金锄"));
+        sender.sendMessage(clickCmd("  §7", "/bld claim create ", "§f<名称> 创建领地"));
+        sender.sendMessage(clickCmd("  §7", "/bld claim info", "§f查看脚下领地"));
+        sender.sendMessage(clickCmd("  §7", "/bld claim list", "§f列出我的领地"));
+        sender.sendMessage(clickCmd("  §7", "/bld claim tp ", "§f<名称> 传送"));
+        sender.sendMessage(clickCmd("  §7", "/bld claim remove ", "§f<名称> 删除"));
+        sender.sendMessage(clickCmd("  §7", "/bld claim trust ", "§f<玩家> 信任"));
+        sender.sendMessage(clickCmd("  §7", "/bld claim untrust ", "§f<玩家> 取消信任"));
+        if (sender.hasPermission("bailingdi.admin")) {
+            sender.sendMessage(clickCmd("  §7", "/bld claim op all", "§f全服领地一览"));
+            sender.sendMessage(clickCmd("  §7", "/bld claim op list ", "§f<玩家> 查看TA的领地"));
+        }
+    }
+    private void showEconomyBranch(CommandSender sender) {
+        sender.sendMessage(Component.text("§6═══════ §e💰 经济指令 §6═══════"));
+        sender.sendMessage(clickCmd("  §7", "/bld market", "§f玩家市场"));
+        sender.sendMessage(clickCmd("  §7", "/bld trade", "§f上架物品"));
+        sender.sendMessage(clickCmd("  §7", "/bld shop", "§f官方商店"));
+        sender.sendMessage(clickCmd("  §7", "/bld balance", "§f查看余额"));
+        sender.sendMessage(clickCmd("  §7", "/bld pay ", "§f<玩家> <金额> 转账"));
+        sender.sendMessage(clickCmd("  §7", "/bld baltop", "§f财富排行"));
+    }
 
+    private void showDimensionBranch(CommandSender sender) {
+        sender.sendMessage(Component.text("§6═══════ §5🌌 维度指令 §6═══════"));
+        sender.sendMessage(clickCmd("  §7", "/bld dimension create ", "§f<类型> <名> 创建"));
+        sender.sendMessage(clickCmd("  §7", "/bld dimension list", "§f列出维度"));
+        sender.sendMessage(clickCmd("  §7", "/bld tpworld ", "§f<世界名> 传送"));
+    }
+
+    private void handleTitle(CommandSender sender, String[] args) {
+        if (!sender.hasPermission("bailingdi.admin")) { sender.sendMessage("§c没有权限!"); return; }
+        if (args.length < 2) {
+            sender.sendMessage("");
+            sender.sendMessage(Component.text("§6═══════ §d✨ 称号管理 §6═══════"));
+            sender.sendMessage(clickCmd("  §7", "/bld title info ", "§f<玩家> 查看称号"));
+            sender.sendMessage(clickCmd("  §7", "/bld title set ", "§f<玩家> <称号> 设置"));
+            sender.sendMessage(clickCmd("  §7", "/bld title clear ", "§f<玩家> 清除"));
+            sender.sendMessage("");
+            sender.sendMessage(Component.text("§e  特效:"));
+            sender.sendMessage(clickCmd("  §7", "/bld title rainbow ", "§f<玩家> 🌈彩虹"));
+            sender.sendMessage(clickCmd("  §7", "/bld title shimmer ", "§f<玩家> 💫流光"));
+            sender.sendMessage(clickCmd("  §7", "/bld title fire ", "§f<玩家> 🔥火焰"));
+            sender.sendMessage(clickCmd("  §7", "/bld title wave ", "§f<玩家> 🌊波浪"));
+            sender.sendMessage(clickCmd("  §7", "/bld title sparkle ", "§f<玩家> ✨星闪"));
+            sender.sendMessage(clickCmd("  §7", "/bld title neon ", "§f<玩家> 💜霓虹"));
+            sender.sendMessage(clickCmd("  §7", "/bld title breathe ", "§f<玩家> 💨呼吸"));
+            sender.sendMessage(clickCmd("  §7", "/bld title zap ", "§f<玩家> ⚡闪电"));
+            sender.sendMessage(clickCmd("  §7", "/bld title matrix ", "§f<玩家> 🟢矩阵"));
+            sender.sendMessage(clickCmd("  §7", "/bld title frost ", "§f<玩家> ❄冰霜"));
+            sender.sendMessage(clickCmd("  §7", "/bld title noeffect ", "§f<玩家> ❌关闭"));
+            sender.sendMessage("");
+            return;
+        }
+
+        String action = args[1].toLowerCase();
+        switch (action) {
+            case "info" -> {
+                if (args.length < 3) { sender.sendMessage("§c请指定玩家!"); return; }
+                Player t = Bukkit.getPlayer(args[2]);
+                if (t == null) { sender.sendMessage("§c玩家不在线!"); return; }
+                sender.sendMessage(plugin.getTitleManager().getPlayerTitleInfo(t));
+            }
+            case "clear" -> {
+                if (args.length < 3) { sender.sendMessage("§c请指定玩家!"); return; }
+                Player t = Bukkit.getPlayer(args[2]);
+                if (t == null) { sender.sendMessage("§c玩家不在线!"); return; }
+                plugin.getTitleManager().opClearTitle(t);
+                plugin.getTitleListener().refreshDisplay(t);
+                sender.sendMessage("§a✅ 已清除 §e" + t.getName() + " §a的称号");
+            }
+            case "set" -> {
+                if (args.length < 4) { sender.sendMessage("§c用法: /bld title set <玩家> <称号>"); return; }
+                Player t = Bukkit.getPlayer(args[2]);
+                if (t == null) { sender.sendMessage("§c玩家不在线!"); return; }
+                String title = String.join(" ", Arrays.copyOfRange(args, 3, args.length)).replace('&', '§');
+                plugin.getTitleManager().opSetTitle(t, title);
+                plugin.getTitleListener().refreshDisplay(t);
+                sender.sendMessage("§a✅ 已设置 §e" + t.getName() + " §a的称号为: " + title);
+            }
+            case "rainbow", "shimmer", "fire", "wave", "sparkle", "neon",
+                 "breathe", "zap", "matrix", "frost" -> {
+                if (args.length < 3) { sender.sendMessage("§c请指定玩家!"); return; }
+                Player t = Bukkit.getPlayer(args[2]);
+                if (t == null) { sender.sendMessage("§c玩家不在线!"); return; }
+                plugin.getTitleManager().setEffect(t, action);
+                plugin.getTitleListener().refreshDisplay(t);
+                sender.sendMessage("§a✅ 已为 §e" + t.getName() + " §a开启" + action + "特效");
+            }
+            case "add" -> {
+                if (args.length < 4) {
+                    sender.sendMessage("§c用法: /bld title add <ID> <显示名> <价格>");
+                    sender.sendMessage("§7示例: /bld title add kingman §6[大王] 10000");
+                    return;
+                }
+                String id = args[2];
+                String display = args[3].replace('&', '§');
+                double price;
+                try { price = Double.parseDouble(args[4]); }
+                catch (NumberFormatException e) { sender.sendMessage("§c价格必须是数字!"); return; }
+                if (price < 0) { sender.sendMessage("§c价格不能为负!"); return; }
+
+                plugin.getTitleManager().addTitle(id, display, price);
+                sender.sendMessage("§a✅ 已添加称号: " + display + " §7(" + id + ") §e" + String.format("%.0f", price) + " ⛃");
+            }
+            case "remove" -> {
+                if (args.length < 3) {
+                    sender.sendMessage("§c用法: /bld title remove <ID>");
+                    sender.sendMessage("§7可用ID: " + String.join(" ", plugin.getTitleManager().getAllTitles().stream().map(t -> t.getId()).toList()));
+                    return;
+                }
+                if (plugin.getTitleManager().removeTitle(args[2])) {
+                    sender.sendMessage("§a✅ 已移除称号: " + args[2]);
+                } else {
+                    sender.sendMessage("§c未找到称号: " + args[2]);
+                }
+            }
+
+            case "noeffect" -> {
+                if (args.length < 3) { sender.sendMessage("§c请指定玩家!"); return; }
+                Player t = Bukkit.getPlayer(args[2]);
+                if (t == null) { sender.sendMessage("§c玩家不在线!"); return; }
+                plugin.getTitleManager().setEffect(t, "none");
+                plugin.getTitleListener().refreshDisplay(t);
+                sender.sendMessage("§a✅ 已关闭 §e" + t.getName() + " §a的特效");
+            }
+
+            default -> sender.sendMessage("§c未知! info/clear/set/rainbow/norainbow");
+        }
+    }
     private void playerOnly(CommandSender s, java.util.function.Consumer<Player> action) {
         if (s instanceof Player p) action.accept(p);
         else s.sendMessage("§c只有玩家可用!");
@@ -108,12 +262,23 @@ public class BaiLingDiCommand implements CommandExecutor, TabCompleter {
         try { amount = Double.parseDouble(args[2]); }
         catch (NumberFormatException e) { sender.sendMessage("§c金额必须是数字!"); return; }
         if (amount < 0) { sender.sendMessage("§c金额不能为负!"); return; }
+
+        // ★ 无论在线与否都设置
+        economyManager.setBalanceByUUID(target.getUniqueId(), amount);
+
+        sender.sendMessage("§a✅ 已将 §e" + target.getName() + " §a的余额设为 §6"
+                + economyManager.formatBalance(amount));
+        economyManager.setBalanceByUUID(target.getUniqueId(), amount);
+        economyManager.saveAll(); // ★ 立刻写入文件
+
+        sender.sendMessage("§a✅ 已将 §e" + target.getName() + " §a的余额设为 §6"
+                + economyManager.formatBalance(amount));
+
         Player online = target.getPlayer();
-        if (online != null) economyManager.setBalanceOp(online, amount);
-        sender.sendMessage("§a✅ 已将 §e" + target.getName() + " §a的余额设为 §6" + economyManager.formatBalance(amount));
         if (online != null && online.isOnline())
             online.sendMessage("§d🛡 管理员设置了你的余额: §6" + economyManager.formatBalance(amount));
     }
+
 
     // ==================== baltop ====================
     private void handleBalTop(CommandSender sender) {
@@ -531,33 +696,46 @@ public class BaiLingDiCommand implements CommandExecutor, TabCompleter {
     public @Nullable List<String> onTabComplete(@NotNull CommandSender sender, @NotNull Command command,
                                                 @NotNull String alias, @NotNull String[] args) {
         List<String> out = new ArrayList<>();
+        boolean isOp = sender.hasPermission("bailingdi.admin");
+
         if (args.length == 1) {
-            for (String s : List.of("help","market","shop","trade","sell",
-                    "balance","bal","money","pay","setbal","baltop",
-                    "claim","dimension","dim","tpworld","reload","save"))
+            for (String s : List.of(
+                    "help", "market", "shop", "trade", "sell",
+                    "balance", "bal", "money", "pay", "setbal", "baltop",
+                    "claim", "dimension", "dim", "tpworld", "reload", "save",
+                    "cd", "clan", "title"))
                 if (s.startsWith(args[0].toLowerCase())) out.add(s);
-        } else if (args.length == 2) {
+        }
+
+        else if (args.length == 2) {
             switch (args[0].toLowerCase()) {
                 case "claim" -> out.addAll(filter(List.of(
                         "gui","wand","create","info","list","tp","remove","trust","untrust","op"), args[1]));
                 case "dimension","dim" -> out.addAll(filter(List.of("create","list"), args[1]));
                 case "tpworld" -> Bukkit.getWorlds().forEach(w -> {
-                    if (w.getName().toLowerCase().startsWith(args[1].toLowerCase())) out.add(w.getName());
-                });
+                    if (w.getName().toLowerCase().startsWith(args[1].toLowerCase())) out.add(w.getName()); });
                 case "pay","setbal" -> Bukkit.getOnlinePlayers().forEach(p -> {
-                    if (p.getName().toLowerCase().startsWith(args[1].toLowerCase())) out.add(p.getName());
-                });
-                case "shop" -> {
-                    if (sender.hasPermission("bailingdi.admin"))
-                        out.addAll(filter(List.of("add"), args[1]));
+                    if (p.getName().toLowerCase().startsWith(args[1].toLowerCase())) out.add(p.getName()); });
+                case "shop" -> { if (isOp) out.addAll(filter(List.of("add"), args[1])); }
+                case "baltop" -> { if (isOp) out.addAll(filter(List.of("all"), args[1])); }
+                case "clan" -> out.addAll(filter(List.of("accept"), args[1]));
+                case "title" -> {
+                    if (isOp) out.addAll(filter(List.of(
+                            "info","clear","set","add","remove",
+                            "rainbow","shimmer","fire","wave","sparkle","neon",
+                            "breathe","zap","matrix","frost","noeffect"
+                    ), args[1]));
                 }
             }
-        } else if (args.length == 3) {
+        }
+
+        else if (args.length == 3) {
             String sub = args[0].toLowerCase();
             if ((sub.equals("dimension") || sub.equals("dim")) && args[1].equalsIgnoreCase("create"))
                 out.addAll(filter(List.of("end","normal","flat","void","nether"), args[2]));
             if (sub.equals("claim") && args[1].equalsIgnoreCase("op"))
                 out.addAll(filter(List.of("all","list","info","tp","remove"), args[2]));
+
             if (sub.equals("claim") && (args[1].equalsIgnoreCase("tp") || args[1].equalsIgnoreCase("remove"))
                     && sender instanceof Player player) {
                 for (ClaimData c : claimManager.getPlayerClaims(player))
@@ -567,12 +745,40 @@ public class BaiLingDiCommand implements CommandExecutor, TabCompleter {
                 for (Player p : Bukkit.getOnlinePlayers())
                     if (p.getName().toLowerCase().startsWith(args[2].toLowerCase())) out.add(p.getName());
             }
-        } else if (args.length == 4) {
-            if (args[0].equalsIgnoreCase("claim") && args[1].equalsIgnoreCase("op")) {
+            if (sub.equals("title") && isOp) {
+                String act = args[1].toLowerCase();
+                // remove → 补全称号ID
+                if (act.equals("remove")) {
+                    for (Title t : plugin.getTitleManager().getAllTitles())
+                        if (t.getId().toLowerCase().startsWith(args[2].toLowerCase()))
+                            out.add(t.getId());
+                }
+                // 需要玩家名的
+                else if (List.of("info","clear","set",
+                        "rainbow","shimmer","fire","wave","sparkle","neon",
+                        "breathe","zap","matrix","frost","noeffect").contains(act)) {
+                    for (Player p : Bukkit.getOnlinePlayers())
+                        if (p.getName().toLowerCase().startsWith(args[2].toLowerCase()))
+                            out.add(p.getName());
+                }
+            }
+
+
+            if (sub.equals("setbal") && isOp) {
+                for (Player p : Bukkit.getOnlinePlayers())
+                    if (p.getName().toLowerCase().startsWith(args[2].toLowerCase())) out.add(p.getName());
+            }
+        }
+
+        else if (args.length == 4) {
+            if (args[0].equalsIgnoreCase("claim") && args[1].equalsIgnoreCase("op")
+                    && !args[2].equalsIgnoreCase("all")) {
                 for (Player p : Bukkit.getOnlinePlayers())
                     if (p.getName().toLowerCase().startsWith(args[3].toLowerCase())) out.add(p.getName());
             }
-        } else if (args.length == 5) {
+        }
+
+        else if (args.length == 5) {
             if (args[0].equalsIgnoreCase("claim") && args[1].equalsIgnoreCase("op")) {
                 String opAction = args[2].toLowerCase();
                 if (opAction.equals("info") || opAction.equals("tp") || opAction.equals("remove")) {
@@ -582,9 +788,9 @@ public class BaiLingDiCommand implements CommandExecutor, TabCompleter {
                 }
             }
         }
+
         return out;
     }
-
     private List<String> filter(List<String> opts, String prefix) {
         List<String> r = new ArrayList<>();
         String low = prefix.toLowerCase();

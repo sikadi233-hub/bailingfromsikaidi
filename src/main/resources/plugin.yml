@@ -3,6 +3,7 @@ version: "${version}"
 main: com.bailingdi233.plugin.BaiLingDi233
 api-version: "1.21.11"
 description: "独立经济系统 + 领地系统 + 维度生成 | BaiLingDi233"
+softdepend: [SikadiBattle, HomeFromSikadi233, PlaceholderAPI]
 author: sikadi233
 website: https://github.com/sikadi233-hub
 
@@ -10,6 +11,9 @@ commands:
   BaiLingDi:
     description: "BaiLingDi233 插件主命令"
     aliases: [bld, bld233]
+  cd:
+    description: "打开主菜单"
+    aliases: [ ]
     usage: |
       /bld help - 查看帮助
       /bld market - 打开市场
@@ -37,3 +41,11 @@ permissions:
   bailingdi.admin:
     description: "管理员权限"
     default: op
+  bailingdi.clan:
+    description: "小队系统"
+    default: true
+  bailingdi.title:
+    description: "称号系统"
+    default: true
+
+
