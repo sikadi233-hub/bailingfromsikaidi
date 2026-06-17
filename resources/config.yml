@@ -1,0 +1,89 @@
+# ============================================
+# BaiLingDi233 综合插件 - 配置文件
+# ============================================
+
+# --- 经济系统 ---
+economy:
+  # 货币符号
+  currency-symbol: "⛃"
+  # 新玩家初始余额
+  starting-balance: 100.0
+  # 最小价格
+  min-price: 0.01
+  # 最大价格
+  max-price: 999999.99
+  # 上架押金比例 (售价的百分比, 售出后退还, 自主下架不退还)
+  listing-deposit-percent: 10.0
+
+# --- 领地系统 ---
+claim:
+  # 每玩家最大领地数 (管理员不受限)
+  max-claims-per-player: 5
+  # 单个领地最大体积(方块数) (管理员不受限)
+  max-volume: 100000
+  # 是否允许领地里爆炸破坏方块
+  allow-explosions: false
+  # 选区工具材质
+  selection-tool: GOLDEN_HOE
+  # 免费领地数量
+  free-claim-count: 2
+  # 免费体积上限(每个领地)
+  free-volume: 30000
+  # 超出免费额度后每10方块的费用
+  cost-per-10-blocks: 1.0
+
+# --- 维度系统 ---
+dimension:
+  # 虚空世界出生平台大小
+  void-platform-size: 3
+# ========== Velocity 跨服联动 ==========
+velocity:
+  enabled: true
+  this-server: "zhucheng"
+
+  rtp-world: "world_resource"
+  spawn-world: "world_lobby"
+
+  world-mapping:
+    world_pvp: "pvp"
+    world_resource: "resource"
+    world_survival: "survival"
+    world_lobby: "lobby"
+  servers:
+    - name: "生存服"
+      server: "shengcun"
+      material: "GRASS_BLOCK"
+      slot: 38
+      lore:
+        - "§7点击传送到生存世界"
+    - name: "废土"
+      server: "feitu"
+      material: "BOW"
+      slot: 39
+      lore:
+        - "§7点击传送到废土"
+    - name: "主城"
+      server: "zhucheng"
+      material: "CLOCK"
+      slot: 40
+      lore:
+        - "§7点击返回主城"
+        - "§7测试"
+    - name: "测试"
+      server: "sikadi233"
+      material: "BLOCK_OF_REDSTONE"
+      slot: 41
+      lore:
+        - "§7点击返回测试"
+# ========== 模块开关 ==========
+# 设为 false 后：命令不可用、监听器不注册、菜单按钮隐藏、后台任务不启动
+modules:
+  economy: true       # 经济系统（余额/市场/商店/上架/排行）
+  claim: true         # 领地管理
+  clan: true          # 小队
+  title: true         # 称号
+  pvp: true           # PvP对战（依赖 SikadiBattle）
+  teleport: true      # 传送菜单（依赖 HomeFromSikadi233）
+  social: true        # 社交 / TPA
+  velocity: false     # Velocity 跨服联动
+  dimension: true     # 维度管理（OP）
